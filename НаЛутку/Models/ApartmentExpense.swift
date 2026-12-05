@@ -35,23 +35,23 @@ final class ApartmentExpense {
     }
 
     var amount: Decimal {
-        get { MoneyText.decimal(from: amountStorage) ?? 0 }
-        set { amountStorage = MoneyText.string(from: newValue) }
+        get { MoneyCoding.decimal(from: amountStorage) ?? 0 }
+        set { amountStorage = MoneyCoding.string(from: newValue) }
     }
 
     var previousReading: Decimal? {
-        get { previousReadingStorage.flatMap(MoneyText.decimal(from:)) }
-        set { previousReadingStorage = newValue.map(MoneyText.string(from:)) }
+        get { previousReadingStorage.flatMap(MoneyCoding.decimal(from:)) }
+        set { previousReadingStorage = newValue.map(MoneyCoding.string(from:)) }
     }
 
     var currentReading: Decimal? {
-        get { currentReadingStorage.flatMap(MoneyText.decimal(from:)) }
-        set { currentReadingStorage = newValue.map(MoneyText.string(from:)) }
+        get { currentReadingStorage.flatMap(MoneyCoding.decimal(from:)) }
+        set { currentReadingStorage = newValue.map(MoneyCoding.string(from:)) }
     }
 
     var tariff: Decimal? {
-        get { tariffStorage.flatMap(MoneyText.decimal(from:)) }
-        set { tariffStorage = newValue.map(MoneyText.string(from:)) }
+        get { tariffStorage.flatMap(MoneyCoding.decimal(from:)) }
+        set { tariffStorage = newValue.map(MoneyCoding.string(from:)) }
     }
 
     init(
@@ -68,10 +68,10 @@ final class ApartmentExpense {
         self.id = id
         self.typeStorage = type.rawValue
         self.date = date
-        self.amountStorage = MoneyText.string(from: amount)
-        self.previousReadingStorage = previousReading.map(MoneyText.string(from:))
-        self.currentReadingStorage = currentReading.map(MoneyText.string(from:))
-        self.tariffStorage = tariff.map(MoneyText.string(from:))
+        self.amountStorage = MoneyCoding.string(from: amount)
+        self.previousReadingStorage = previousReading.map(MoneyCoding.string(from:))
+        self.currentReadingStorage = currentReading.map(MoneyCoding.string(from:))
+        self.tariffStorage = tariff.map(MoneyCoding.string(from:))
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }

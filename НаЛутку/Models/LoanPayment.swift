@@ -10,8 +10,8 @@ final class LoanPayment {
     var loan: Loan? = nil
 
     var amount: Decimal {
-        get { MoneyText.decimal(from: amountStorage) ?? 0 }
-        set { amountStorage = MoneyText.string(from: newValue) }
+        get { MoneyCoding.decimal(from: amountStorage) ?? 0 }
+        set { amountStorage = MoneyCoding.string(from: newValue) }
     }
 
     init(
@@ -22,7 +22,7 @@ final class LoanPayment {
     ) {
         self.id = id
         self.date = date
-        self.amountStorage = MoneyText.string(from: amount)
+        self.amountStorage = MoneyCoding.string(from: amount)
         self.isPaid = isPaid
     }
 }

@@ -15,9 +15,9 @@ final class Transaction {
 
     /// Положительное значение — доход, отрицательное — расход.
     var amount: Decimal {
-        get { MoneyText.decimal(from: amountStorage) ?? 0 }
+        get { MoneyCoding.decimal(from: amountStorage) ?? 0 }
         set {
-            amountStorage = MoneyText.string(from: newValue)
+            amountStorage = MoneyCoding.string(from: newValue)
             updatedAt = SyncClock.now()
         }
     }
@@ -33,7 +33,7 @@ final class Transaction {
         updatedAt: Date = Date()
     ) {
         self.id = id
-        self.amountStorage = MoneyText.string(from: amount)
+        self.amountStorage = MoneyCoding.string(from: amount)
         self.date = date
         self.category = category
         self.comment = comment

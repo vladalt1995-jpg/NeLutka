@@ -12,6 +12,7 @@ private enum SavingsOperation: Identifiable {
     }
 }
 
+@MainActor
 struct SavingsListView: View {
     @Environment(SavingsViewModel.self) private var vm
 
@@ -126,6 +127,7 @@ struct SavingsListView: View {
 }
 
 /// Пополнение или списание суммы с копилки.
+@MainActor
 struct SavingsAmountSheet: View {
     @Environment(SavingsViewModel.self) private var vm
     @Environment(\.dismiss) private var dismiss

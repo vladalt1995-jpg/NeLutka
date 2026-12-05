@@ -1,5 +1,6 @@
 import SwiftUI
 
+@MainActor
 struct ApartmentView: View {
     @Environment(ApartmentViewModel.self) private var vm
 

@@ -1,5 +1,6 @@
 import SwiftUI
 
+@MainActor
 struct SalaryEditorView: View {
     @Environment(SalariesViewModel.self) private var vm
     @Environment(\.dismiss) private var dismiss

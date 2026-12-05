@@ -34,9 +34,9 @@ final class Salary {
     }
 
     var amount: Decimal {
-        get { MoneyText.decimal(from: amountStorage) ?? 0 }
+        get { MoneyCoding.decimal(from: amountStorage) ?? 0 }
         set {
-            amountStorage = MoneyText.string(from: newValue)
+            amountStorage = MoneyCoding.string(from: newValue)
             updatedAt = SyncClock.now()
         }
     }
@@ -53,7 +53,7 @@ final class Salary {
         self.id = id
         self.personStorage = person.rawValue
         self.date = date
-        self.amountStorage = MoneyText.string(from: amount)
+        self.amountStorage = MoneyCoding.string(from: amount)
         self.comment = comment
         self.createdAt = createdAt
         self.updatedAt = updatedAt

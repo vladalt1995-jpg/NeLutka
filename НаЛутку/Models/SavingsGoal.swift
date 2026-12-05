@@ -13,17 +13,17 @@ final class SavingsGoal {
     var updatedAt: Date
 
     var targetAmount: Decimal? {
-        get { targetAmountStorage.flatMap(MoneyText.decimal(from:)) }
+        get { targetAmountStorage.flatMap(MoneyCoding.decimal(from:)) }
         set {
-            targetAmountStorage = newValue.map(MoneyText.string(from:))
+            targetAmountStorage = newValue.map(MoneyCoding.string(from:))
             updatedAt = SyncClock.now()
         }
     }
 
     var currentAmount: Decimal {
-        get { MoneyText.decimal(from: currentAmountStorage) ?? 0 }
+        get { MoneyCoding.decimal(from: currentAmountStorage) ?? 0 }
         set {
-            currentAmountStorage = MoneyText.string(from: newValue)
+            currentAmountStorage = MoneyCoding.string(from: newValue)
             updatedAt = SyncClock.now()
         }
     }
@@ -40,8 +40,8 @@ final class SavingsGoal {
     ) {
         self.id = id
         self.name = name
-        self.targetAmountStorage = targetAmount.map(MoneyText.string(from:))
-        self.currentAmountStorage = MoneyText.string(from: currentAmount)
+        self.targetAmountStorage = targetAmount.map(MoneyCoding.string(from:))
+        self.currentAmountStorage = MoneyCoding.string(from: currentAmount)
         self.icon = icon
         self.color = color
         self.createdAt = createdAt

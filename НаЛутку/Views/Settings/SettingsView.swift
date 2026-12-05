@@ -1,6 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+@MainActor
 struct SettingsView: View {
     @Environment(ApartmentViewModel.self) private var apartment
     @Environment(TransactionsViewModel.self) private var transactions
@@ -113,6 +114,7 @@ struct SettingsView: View {
 }
 
 /// Добавление пользовательской категории.
+@MainActor
 struct CategoryEditorSheet: View {
     @Environment(TransactionsViewModel.self) private var vm
     @Environment(\.dismiss) private var dismiss

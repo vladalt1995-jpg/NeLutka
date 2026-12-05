@@ -2,7 +2,7 @@ import Foundation
 
 /// Строковое представление Decimal для SwiftData и JSON.
 /// Локаль POSIX, без группировки и без Double.
-enum MoneyText {
+enum MoneyCoding {
     static func string(from value: Decimal) -> String {
         if value == 0 { return "0" }
         let formatter = NumberFormatter()

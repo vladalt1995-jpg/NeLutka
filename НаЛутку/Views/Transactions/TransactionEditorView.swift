@@ -1,6 +1,7 @@
 import SwiftUI
 
 /// Создание и редактирование транзакции. Знак суммы выбирается переключателем «Расход / Доход».
+@MainActor
 struct TransactionEditorView: View {
     @Environment(TransactionsViewModel.self) private var vm
     @Environment(\.dismiss) private var dismiss

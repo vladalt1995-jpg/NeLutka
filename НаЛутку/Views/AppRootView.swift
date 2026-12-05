@@ -38,6 +38,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
 
 /// Корневой экран macOS: боковая панель + выбранный раздел.
 /// ViewModel-и ожидаются в окружении (`.environment(viewModel)`).
+@MainActor
 struct AppRootView: View {
     @State private var selection: SidebarItem? = .dashboard
 

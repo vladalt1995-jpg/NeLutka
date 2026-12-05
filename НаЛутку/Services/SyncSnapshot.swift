@@ -97,7 +97,7 @@ struct SavingsGoalRecord: Equatable {
 
 enum SyncMoneyBox {
     static func encode<K: CodingKey>(_ value: Decimal, to container: inout KeyedEncodingContainer<K>, forKey key: K) throws {
-        try container.encode(MoneyText.string(from: value), forKey: key)
+        try container.encode(MoneyCoding.string(from: value), forKey: key)
     }
 
     static func encodeIfPresent<K: CodingKey>(_ value: Decimal?, to container: inout KeyedEncodingContainer<K>, forKey key: K) throws {
@@ -110,7 +110,7 @@ enum SyncMoneyBox {
 
     static func decode<K: CodingKey>(_ container: KeyedDecodingContainer<K>, forKey key: K) throws -> Decimal {
         let text = try container.decode(String.self, forKey: key)
-        guard let value = MoneyText.decimal(from: text) else {
+        guard let value = MoneyCoding.decimal(from: text) else {
             throw DecodingError.dataCorruptedError(forKey: key, in: container, debugDescription: "Сумма должна быть десятичной строкой")
         }
         return value

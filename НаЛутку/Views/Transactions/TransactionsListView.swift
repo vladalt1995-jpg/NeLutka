@@ -35,6 +35,7 @@ private enum PeriodPreset: String, CaseIterable, Identifiable {
     }
 }
 
+@MainActor
 struct TransactionsListView: View {
     @Environment(TransactionsViewModel.self) private var vm
 
@@ -66,7 +67,7 @@ struct TransactionsListView: View {
             title: "Транзакции",
             subtitle: "Доходы и расходы по общей карте",
             trailing: {
-                PrimaryButton("Добавить", systemImage: "plus", action: openNew)
+                PrimaryButton("Добавить", systemImage: "plus") { openNew() }
             },
             content: {
                 filterBar
@@ -79,7 +80,7 @@ struct TransactionsListView: View {
                             ? "По выбранным фильтрам ничего не найдено."
                             : "Добавьте первую трату или поступление, и они появятся здесь.",
                         actionTitle: hasFilters ? nil : "Добавить транзакцию",
-                        action: hasFilters ? nil : openNew
+                        action: hasFilters ? nil : { openNew() }
                     )
                 } else {
                     ForEach(groups) { group in

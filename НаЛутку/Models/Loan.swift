@@ -19,24 +19,24 @@ final class Loan {
     var payments: [LoanPayment] = []
 
     var initialAmount: Decimal {
-        get { MoneyText.decimal(from: initialAmountStorage) ?? 0 }
-        set { initialAmountStorage = MoneyText.string(from: newValue) }
+        get { MoneyCoding.decimal(from: initialAmountStorage) ?? 0 }
+        set { initialAmountStorage = MoneyCoding.string(from: newValue) }
     }
 
     var interestRate: Decimal {
-        get { MoneyText.decimal(from: interestRateStorage) ?? 0 }
-        set { interestRateStorage = MoneyText.string(from: newValue) }
+        get { MoneyCoding.decimal(from: interestRateStorage) ?? 0 }
+        set { interestRateStorage = MoneyCoding.string(from: newValue) }
     }
 
     var monthlyPayment: Decimal {
-        get { MoneyText.decimal(from: monthlyPaymentStorage) ?? 0 }
-        set { monthlyPaymentStorage = MoneyText.string(from: newValue) }
+        get { MoneyCoding.decimal(from: monthlyPaymentStorage) ?? 0 }
+        set { monthlyPaymentStorage = MoneyCoding.string(from: newValue) }
     }
 
     /// Считается аннуитетом по числу отмеченных платежей.
     var remainingBalance: Decimal {
-        get { MoneyText.decimal(from: remainingBalanceStorage) ?? 0 }
-        set { remainingBalanceStorage = MoneyText.string(from: newValue) }
+        get { MoneyCoding.decimal(from: remainingBalanceStorage) ?? 0 }
+        set { remainingBalanceStorage = MoneyCoding.string(from: newValue) }
     }
 
     init(
@@ -53,12 +53,12 @@ final class Loan {
     ) {
         self.id = id
         self.name = name
-        self.initialAmountStorage = MoneyText.string(from: initialAmount)
-        self.interestRateStorage = MoneyText.string(from: interestRate)
+        self.initialAmountStorage = MoneyCoding.string(from: initialAmount)
+        self.interestRateStorage = MoneyCoding.string(from: interestRate)
         self.termMonths = termMonths
-        self.monthlyPaymentStorage = MoneyText.string(from: monthlyPayment)
+        self.monthlyPaymentStorage = MoneyCoding.string(from: monthlyPayment)
         self.startDate = startDate
-        self.remainingBalanceStorage = MoneyText.string(from: remainingBalance ?? initialAmount)
+        self.remainingBalanceStorage = MoneyCoding.string(from: remainingBalance ?? initialAmount)
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }

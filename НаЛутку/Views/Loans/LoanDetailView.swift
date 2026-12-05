@@ -1,5 +1,6 @@
 import SwiftUI
 
+@MainActor
 struct LoanDetailView: View {
     @Environment(LoansViewModel.self) private var vm
 

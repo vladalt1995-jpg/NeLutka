@@ -1,5 +1,6 @@
 import SwiftUI
 
+@MainActor
 struct DashboardView: View {
     @Environment(DashboardViewModel.self) private var vm
     var onNavigate: (SidebarItem) -> Void = { _ in }

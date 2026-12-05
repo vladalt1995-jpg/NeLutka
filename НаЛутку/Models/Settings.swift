@@ -15,8 +15,8 @@ final class Settings {
     var didSeedCategories: Bool = false
 
     var electricityTariff: Decimal {
-        get { MoneyText.decimal(from: electricityTariffStorage) ?? 0 }
-        set { electricityTariffStorage = MoneyText.string(from: newValue) }
+        get { MoneyCoding.decimal(from: electricityTariffStorage) ?? 0 }
+        set { electricityTariffStorage = MoneyCoding.string(from: newValue) }
     }
 
     init() {

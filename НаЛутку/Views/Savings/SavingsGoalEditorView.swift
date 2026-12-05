@@ -1,6 +1,7 @@
 import SwiftUI
 
 /// Создание и редактирование копилки «На что отложили».
+@MainActor
 struct SavingsGoalEditorView: View {
     @Environment(SavingsViewModel.self) private var vm
     @Environment(\.dismiss) private var dismiss

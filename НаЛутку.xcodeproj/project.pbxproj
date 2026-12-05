@@ -3,55 +3,125 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 77;
+	objectVersion = 56;
 	objects = {
 
-/* Begin PBXContainerItemProxy section */
-		0A0000000000000000000012 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 0A0000000000000000000001 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 0A0000000000000000000009;
-			remoteInfo = "НаЛутку";
-		};
-/* End PBXContainerItemProxy section */
+/* Begin PBXBuildFile section */
+		0A0000000000000000000103 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000102 /* AppState.swift */; };
+		0A0000000000000000000105 /* DataBus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000104 /* DataBus.swift */; };
+		0A0000000000000000000107 /* НаЛуткуApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000106 /* НаЛуткуApp.swift */; };
+		0A000000000000000000010A /* ApartmentExpense.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000109 /* ApartmentExpense.swift */; };
+		0A000000000000000000010C /* Category.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A000000000000000000010B /* Category.swift */; };
+		0A000000000000000000010E /* Loan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A000000000000000000010D /* Loan.swift */; };
+		0A0000000000000000000110 /* LoanPayment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A000000000000000000010F /* LoanPayment.swift */; };
+		0A0000000000000000000112 /* MoneyText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000111 /* MoneyText.swift */; };
+		0A0000000000000000000114 /* Salary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000113 /* Salary.swift */; };
+		0A0000000000000000000116 /* SavingsGoal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000115 /* SavingsGoal.swift */; };
+		0A0000000000000000000118 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000117 /* Settings.swift */; };
+		0A000000000000000000011A /* Transaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000119 /* Transaction.swift */; };
+		0A000000000000000000011D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0A000000000000000000011C /* Assets.xcassets */; };
+		0A000000000000000000011F /* DefaultCategories.json in Resources */ = {isa = PBXBuildFile; fileRef = 0A000000000000000000011E /* DefaultCategories.json */; };
+		0A0000000000000000000122 /* CalculationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000121 /* CalculationService.swift */; };
+		0A0000000000000000000124 /* CategoryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000123 /* CategoryService.swift */; };
+		0A0000000000000000000126 /* SyncService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000125 /* SyncService.swift */; };
+		0A0000000000000000000128 /* SyncSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000127 /* SyncSnapshot.swift */; };
+		0A000000000000000000012D /* ApartmentViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A000000000000000000012C /* ApartmentViewModel.swift */; };
+		0A000000000000000000012F /* DashboardViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A000000000000000000012E /* DashboardViewModel.swift */; };
+		0A0000000000000000000131 /* LoansViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000130 /* LoansViewModel.swift */; };
+		0A0000000000000000000133 /* SalariesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000132 /* SalariesViewModel.swift */; };
+		0A0000000000000000000135 /* SavingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000134 /* SavingsViewModel.swift */; };
+		0A0000000000000000000137 /* SyncViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000136 /* SyncViewModel.swift */; };
+		0A0000000000000000000139 /* TransactionsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000138 /* TransactionsViewModel.swift */; };
+		0A000000000000000000013D /* ApartmentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A000000000000000000013C /* ApartmentView.swift */; };
+		0A000000000000000000013F /* ElectricityMeterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A000000000000000000013E /* ElectricityMeterView.swift */; };
+		0A0000000000000000000141 /* ZhkuRentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000140 /* ZhkuRentView.swift */; };
+		0A0000000000000000000144 /* AmountField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000143 /* AmountField.swift */; };
+		0A0000000000000000000146 /* CategoryPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000145 /* CategoryPicker.swift */; };
+		0A0000000000000000000148 /* GlassComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000147 /* GlassComponents.swift */; };
+		0A000000000000000000014A /* PrimaryButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000149 /* PrimaryButton.swift */; };
+		0A000000000000000000014C /* SyncStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A000000000000000000014B /* SyncStatusView.swift */; };
+		0A000000000000000000014E /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A000000000000000000014D /* Theme.swift */; };
+		0A0000000000000000000151 /* AvailableToSpendCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000150 /* AvailableToSpendCard.swift */; };
+		0A0000000000000000000153 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000152 /* DashboardView.swift */; };
+		0A0000000000000000000155 /* ExpenseChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000154 /* ExpenseChartView.swift */; };
+		0A0000000000000000000157 /* UpcomingPaymentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000156 /* UpcomingPaymentsView.swift */; };
+		0A000000000000000000015A /* LoanDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000159 /* LoanDetailView.swift */; };
+		0A000000000000000000015C /* LoanEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A000000000000000000015B /* LoanEditorView.swift */; };
+		0A000000000000000000015E /* LoansListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A000000000000000000015D /* LoansListView.swift */; };
+		0A0000000000000000000161 /* SalariesListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000160 /* SalariesListView.swift */; };
+		0A0000000000000000000163 /* SalaryEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000162 /* SalaryEditorView.swift */; };
+		0A0000000000000000000166 /* SavingsGoalEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000165 /* SavingsGoalEditorView.swift */; };
+		0A0000000000000000000168 /* SavingsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000167 /* SavingsListView.swift */; };
+		0A000000000000000000016B /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A000000000000000000016A /* SettingsView.swift */; };
+		0A000000000000000000016E /* TransactionEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A000000000000000000016D /* TransactionEditorView.swift */; };
+		0A0000000000000000000170 /* TransactionsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A000000000000000000016F /* TransactionsListView.swift */; };
+		0A0000000000000000000172 /* AppRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000171 /* AppRootView.swift */; };
+		0A0000000000000000000175 /* CalculationServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000174 /* CalculationServiceTests.swift */; };
+		0A0000000000000000000177 /* SyncServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000176 /* SyncServiceTests.swift */; };
+/* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		0A0000000000000000000006 /* НаЛутку.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "НаЛутку.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		0A0000000000000000000007 /* НаЛуткуTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = НаЛуткуTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		0A0000000000000000000007 /* НаЛуткуTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "НаЛуткуTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		0A000000000000000000001C /* SPEC.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = SPEC.md; sourceTree = "<group>"; };
 		0A000000000000000000001D /* DESIGN.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = DESIGN.md; sourceTree = "<group>"; };
 		0A000000000000000000001E /* Project_Structure.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = Project_Structure.md; sourceTree = "<group>"; };
 		0A0000000000000000000020 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		0A0000000000000000000021 /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
+		0A0000000000000000000102 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		0A0000000000000000000104 /* DataBus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataBus.swift; sourceTree = "<group>"; };
+		0A0000000000000000000106 /* НаЛуткуApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "НаЛуткуApp.swift"; sourceTree = "<group>"; };
+		0A0000000000000000000109 /* ApartmentExpense.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApartmentExpense.swift; sourceTree = "<group>"; };
+		0A000000000000000000010B /* Category.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Category.swift; sourceTree = "<group>"; };
+		0A000000000000000000010D /* Loan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Loan.swift; sourceTree = "<group>"; };
+		0A000000000000000000010F /* LoanPayment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoanPayment.swift; sourceTree = "<group>"; };
+		0A0000000000000000000111 /* MoneyText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoneyText.swift; sourceTree = "<group>"; };
+		0A0000000000000000000113 /* Salary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Salary.swift; sourceTree = "<group>"; };
+		0A0000000000000000000115 /* SavingsGoal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavingsGoal.swift; sourceTree = "<group>"; };
+		0A0000000000000000000117 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
+		0A0000000000000000000119 /* Transaction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Transaction.swift; sourceTree = "<group>"; };
+		0A000000000000000000011C /* Assets.xcassets (AppIcon.appiconset) */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		0A000000000000000000011E /* DefaultCategories.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = DefaultCategories.json; sourceTree = "<group>"; };
+		0A0000000000000000000121 /* CalculationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculationService.swift; sourceTree = "<group>"; };
+		0A0000000000000000000123 /* CategoryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryService.swift; sourceTree = "<group>"; };
+		0A0000000000000000000125 /* SyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncService.swift; sourceTree = "<group>"; };
+		0A0000000000000000000127 /* SyncSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncSnapshot.swift; sourceTree = "<group>"; };
+		0A000000000000000000012A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		0A000000000000000000012C /* ApartmentViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApartmentViewModel.swift; sourceTree = "<group>"; };
+		0A000000000000000000012E /* DashboardViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardViewModel.swift; sourceTree = "<group>"; };
+		0A0000000000000000000130 /* LoansViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoansViewModel.swift; sourceTree = "<group>"; };
+		0A0000000000000000000132 /* SalariesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SalariesViewModel.swift; sourceTree = "<group>"; };
+		0A0000000000000000000134 /* SavingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavingsViewModel.swift; sourceTree = "<group>"; };
+		0A0000000000000000000136 /* SyncViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncViewModel.swift; sourceTree = "<group>"; };
+		0A0000000000000000000138 /* TransactionsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionsViewModel.swift; sourceTree = "<group>"; };
+		0A000000000000000000013C /* ApartmentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApartmentView.swift; sourceTree = "<group>"; };
+		0A000000000000000000013E /* ElectricityMeterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElectricityMeterView.swift; sourceTree = "<group>"; };
+		0A0000000000000000000140 /* ZhkuRentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZhkuRentView.swift; sourceTree = "<group>"; };
+		0A0000000000000000000143 /* AmountField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmountField.swift; sourceTree = "<group>"; };
+		0A0000000000000000000145 /* CategoryPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryPicker.swift; sourceTree = "<group>"; };
+		0A0000000000000000000147 /* GlassComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassComponents.swift; sourceTree = "<group>"; };
+		0A0000000000000000000149 /* PrimaryButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrimaryButton.swift; sourceTree = "<group>"; };
+		0A000000000000000000014B /* SyncStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncStatusView.swift; sourceTree = "<group>"; };
+		0A000000000000000000014D /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		0A0000000000000000000150 /* AvailableToSpendCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvailableToSpendCard.swift; sourceTree = "<group>"; };
+		0A0000000000000000000152 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
+		0A0000000000000000000154 /* ExpenseChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpenseChartView.swift; sourceTree = "<group>"; };
+		0A0000000000000000000156 /* UpcomingPaymentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpcomingPaymentsView.swift; sourceTree = "<group>"; };
+		0A0000000000000000000159 /* LoanDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoanDetailView.swift; sourceTree = "<group>"; };
+		0A000000000000000000015B /* LoanEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoanEditorView.swift; sourceTree = "<group>"; };
+		0A000000000000000000015D /* LoansListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoansListView.swift; sourceTree = "<group>"; };
+		0A0000000000000000000160 /* SalariesListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SalariesListView.swift; sourceTree = "<group>"; };
+		0A0000000000000000000162 /* SalaryEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SalaryEditorView.swift; sourceTree = "<group>"; };
+		0A0000000000000000000165 /* SavingsGoalEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavingsGoalEditorView.swift; sourceTree = "<group>"; };
+		0A0000000000000000000167 /* SavingsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavingsListView.swift; sourceTree = "<group>"; };
+		0A000000000000000000016A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		0A000000000000000000016D /* TransactionEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionEditorView.swift; sourceTree = "<group>"; };
+		0A000000000000000000016F /* TransactionsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionsListView.swift; sourceTree = "<group>"; };
+		0A0000000000000000000171 /* AppRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRootView.swift; sourceTree = "<group>"; };
+		0A0000000000000000000173 /* НаЛутку.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "НаЛутку.entitlements"; sourceTree = "<group>"; };
+		0A0000000000000000000174 /* CalculationServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculationServiceTests.swift; sourceTree = "<group>"; };
+		0A0000000000000000000176 /* SyncServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncServiceTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
-
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		0A0000000000000000000008 /* Exceptions for "НаЛутку" folder in "НаЛутку" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				"Supporting Files/Info.plist",
-				"НаЛутку.entitlements",
-			);
-			target = 0A0000000000000000000009 /* НаЛутку */;
-		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
-
-/* Begin PBXFileSystemSynchronizedRootGroup section */
-		0A0000000000000000000004 /* НаЛутку */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				0A0000000000000000000008 /* Exceptions for "НаЛутку" folder in "НаЛутку" target */,
-			);
-			path = "НаЛутку";
-			sourceTree = "<group>";
-		};
-		0A0000000000000000000005 /* НаЛуткуTests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = НаЛуткуTests;
-			sourceTree = "<group>";
-		};
-/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		0A000000000000000000000B /* Frameworks */ = {
@@ -81,6 +151,193 @@
 				0A0000000000000000000021 /* LICENSE */,
 				0A0000000000000000000003 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		0A0000000000000000000101 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				0A0000000000000000000102 /* AppState.swift */,
+				0A0000000000000000000104 /* DataBus.swift */,
+				0A0000000000000000000106 /* НаЛуткуApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		0A0000000000000000000108 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				0A0000000000000000000109 /* ApartmentExpense.swift */,
+				0A000000000000000000010B /* Category.swift */,
+				0A000000000000000000010D /* Loan.swift */,
+				0A000000000000000000010F /* LoanPayment.swift */,
+				0A0000000000000000000111 /* MoneyText.swift */,
+				0A0000000000000000000113 /* Salary.swift */,
+				0A0000000000000000000115 /* SavingsGoal.swift */,
+				0A0000000000000000000117 /* Settings.swift */,
+				0A0000000000000000000119 /* Transaction.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		0A000000000000000000011B /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				0A000000000000000000011C /* Assets.xcassets */,
+				0A000000000000000000011E /* DefaultCategories.json */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		0A0000000000000000000120 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				0A0000000000000000000121 /* CalculationService.swift */,
+				0A0000000000000000000123 /* CategoryService.swift */,
+				0A0000000000000000000125 /* SyncService.swift */,
+				0A0000000000000000000127 /* SyncSnapshot.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		0A0000000000000000000129 /* Supporting Files */ = {
+			isa = PBXGroup;
+			children = (
+				0A000000000000000000012A /* Info.plist */,
+			);
+			path = "Supporting Files";
+			sourceTree = "<group>";
+		};
+		0A000000000000000000012B /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				0A000000000000000000012C /* ApartmentViewModel.swift */,
+				0A000000000000000000012E /* DashboardViewModel.swift */,
+				0A0000000000000000000130 /* LoansViewModel.swift */,
+				0A0000000000000000000132 /* SalariesViewModel.swift */,
+				0A0000000000000000000134 /* SavingsViewModel.swift */,
+				0A0000000000000000000136 /* SyncViewModel.swift */,
+				0A0000000000000000000138 /* TransactionsViewModel.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		0A000000000000000000013B /* Apartment */ = {
+			isa = PBXGroup;
+			children = (
+				0A000000000000000000013C /* ApartmentView.swift */,
+				0A000000000000000000013E /* ElectricityMeterView.swift */,
+				0A0000000000000000000140 /* ZhkuRentView.swift */,
+			);
+			path = Apartment;
+			sourceTree = "<group>";
+		};
+		0A0000000000000000000142 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				0A0000000000000000000143 /* AmountField.swift */,
+				0A0000000000000000000145 /* CategoryPicker.swift */,
+				0A0000000000000000000147 /* GlassComponents.swift */,
+				0A0000000000000000000149 /* PrimaryButton.swift */,
+				0A000000000000000000014B /* SyncStatusView.swift */,
+				0A000000000000000000014D /* Theme.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		0A000000000000000000014F /* Dashboard */ = {
+			isa = PBXGroup;
+			children = (
+				0A0000000000000000000150 /* AvailableToSpendCard.swift */,
+				0A0000000000000000000152 /* DashboardView.swift */,
+				0A0000000000000000000154 /* ExpenseChartView.swift */,
+				0A0000000000000000000156 /* UpcomingPaymentsView.swift */,
+			);
+			path = Dashboard;
+			sourceTree = "<group>";
+		};
+		0A0000000000000000000158 /* Loans */ = {
+			isa = PBXGroup;
+			children = (
+				0A0000000000000000000159 /* LoanDetailView.swift */,
+				0A000000000000000000015B /* LoanEditorView.swift */,
+				0A000000000000000000015D /* LoansListView.swift */,
+			);
+			path = Loans;
+			sourceTree = "<group>";
+		};
+		0A000000000000000000015F /* Salaries */ = {
+			isa = PBXGroup;
+			children = (
+				0A0000000000000000000160 /* SalariesListView.swift */,
+				0A0000000000000000000162 /* SalaryEditorView.swift */,
+			);
+			path = Salaries;
+			sourceTree = "<group>";
+		};
+		0A0000000000000000000164 /* Savings */ = {
+			isa = PBXGroup;
+			children = (
+				0A0000000000000000000165 /* SavingsGoalEditorView.swift */,
+				0A0000000000000000000167 /* SavingsListView.swift */,
+			);
+			path = Savings;
+			sourceTree = "<group>";
+		};
+		0A0000000000000000000169 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				0A000000000000000000016A /* SettingsView.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		0A000000000000000000016C /* Transactions */ = {
+			isa = PBXGroup;
+			children = (
+				0A000000000000000000016D /* TransactionEditorView.swift */,
+				0A000000000000000000016F /* TransactionsListView.swift */,
+			);
+			path = Transactions;
+			sourceTree = "<group>";
+		};
+		0A000000000000000000013A /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				0A000000000000000000013B /* Apartment */,
+				0A0000000000000000000142 /* Components */,
+				0A000000000000000000014F /* Dashboard */,
+				0A0000000000000000000158 /* Loans */,
+				0A000000000000000000015F /* Salaries */,
+				0A0000000000000000000164 /* Savings */,
+				0A0000000000000000000169 /* Settings */,
+				0A000000000000000000016C /* Transactions */,
+				0A0000000000000000000171 /* AppRootView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		0A0000000000000000000004 /* НаЛутку */ = {
+			isa = PBXGroup;
+			children = (
+				0A0000000000000000000101 /* App */,
+				0A0000000000000000000108 /* Models */,
+				0A000000000000000000011B /* Resources */,
+				0A0000000000000000000120 /* Services */,
+				0A0000000000000000000129 /* Supporting Files */,
+				0A000000000000000000012B /* ViewModels */,
+				0A000000000000000000013A /* Views */,
+				0A0000000000000000000173 /* НаЛутку.entitlements */,
+			);
+			path = "НаЛутку";
+			sourceTree = "<group>";
+		};
+		0A0000000000000000000005 /* НаЛуткуTests */ = {
+			isa = PBXGroup;
+			children = (
+				0A0000000000000000000174 /* CalculationServiceTests.swift */,
+				0A0000000000000000000176 /* SyncServiceTests.swift */,
+			);
+			path = "НаЛуткуTests";
 			sourceTree = "<group>";
 		};
 		0A0000000000000000000003 /* Products */ = {
@@ -117,9 +374,6 @@
 			);
 			dependencies = (
 			);
-			fileSystemSynchronizedGroups = (
-				0A0000000000000000000004 /* НаЛутку */,
-			);
 			name = "НаЛутку";
 			productName = "НаЛутку";
 			productReference = 0A0000000000000000000006 /* НаЛутку.app */;
@@ -138,11 +392,8 @@
 			dependencies = (
 				0A0000000000000000000011 /* PBXTargetDependency */,
 			);
-			fileSystemSynchronizedGroups = (
-				0A0000000000000000000005 /* НаЛуткуTests */,
-			);
-			name = НаЛуткуTests;
-			productName = НаЛуткуTests;
+			name = "НаЛуткуTests";
+			productName = "НаЛуткуTests";
 			productReference = 0A0000000000000000000007 /* НаЛуткуTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
@@ -166,6 +417,7 @@
 				};
 			};
 			buildConfigurationList = 0A0000000000000000000019 /* Build configuration list for PBXProject "НаЛутку" */;
+			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = ru;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -174,8 +426,6 @@
 				Base,
 			);
 			mainGroup = 0A0000000000000000000002;
-			minimizedProjectReferenceProxies = 1;
-			preferredProjectObjectVersion = 77;
 			productRefGroup = 0A0000000000000000000003 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -186,11 +436,31 @@
 		};
 /* End PBXProject section */
 
+/* Begin PBXContainerItemProxy section */
+		0A0000000000000000000012 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0A0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0A0000000000000000000009;
+			remoteInfo = "НаЛутку";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		0A0000000000000000000011 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0A0000000000000000000009 /* НаЛутку */;
+			targetProxy = 0A0000000000000000000012 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin PBXResourcesBuildPhase section */
 		0A000000000000000000000D /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0A000000000000000000011D /* Assets.xcassets in Resources */,
+				0A000000000000000000011F /* DefaultCategories.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -208,6 +478,53 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0A0000000000000000000103 /* AppState.swift in Sources */,
+				0A0000000000000000000105 /* DataBus.swift in Sources */,
+				0A0000000000000000000107 /* НаЛуткуApp.swift in Sources */,
+				0A000000000000000000010A /* ApartmentExpense.swift in Sources */,
+				0A000000000000000000010C /* Category.swift in Sources */,
+				0A000000000000000000010E /* Loan.swift in Sources */,
+				0A0000000000000000000110 /* LoanPayment.swift in Sources */,
+				0A0000000000000000000112 /* MoneyText.swift in Sources */,
+				0A0000000000000000000114 /* Salary.swift in Sources */,
+				0A0000000000000000000116 /* SavingsGoal.swift in Sources */,
+				0A0000000000000000000118 /* Settings.swift in Sources */,
+				0A000000000000000000011A /* Transaction.swift in Sources */,
+				0A0000000000000000000122 /* CalculationService.swift in Sources */,
+				0A0000000000000000000124 /* CategoryService.swift in Sources */,
+				0A0000000000000000000126 /* SyncService.swift in Sources */,
+				0A0000000000000000000128 /* SyncSnapshot.swift in Sources */,
+				0A000000000000000000012D /* ApartmentViewModel.swift in Sources */,
+				0A000000000000000000012F /* DashboardViewModel.swift in Sources */,
+				0A0000000000000000000131 /* LoansViewModel.swift in Sources */,
+				0A0000000000000000000133 /* SalariesViewModel.swift in Sources */,
+				0A0000000000000000000135 /* SavingsViewModel.swift in Sources */,
+				0A0000000000000000000137 /* SyncViewModel.swift in Sources */,
+				0A0000000000000000000139 /* TransactionsViewModel.swift in Sources */,
+				0A000000000000000000013D /* ApartmentView.swift in Sources */,
+				0A000000000000000000013F /* ElectricityMeterView.swift in Sources */,
+				0A0000000000000000000141 /* ZhkuRentView.swift in Sources */,
+				0A0000000000000000000144 /* AmountField.swift in Sources */,
+				0A0000000000000000000146 /* CategoryPicker.swift in Sources */,
+				0A0000000000000000000148 /* GlassComponents.swift in Sources */,
+				0A000000000000000000014A /* PrimaryButton.swift in Sources */,
+				0A000000000000000000014C /* SyncStatusView.swift in Sources */,
+				0A000000000000000000014E /* Theme.swift in Sources */,
+				0A0000000000000000000151 /* AvailableToSpendCard.swift in Sources */,
+				0A0000000000000000000153 /* DashboardView.swift in Sources */,
+				0A0000000000000000000155 /* ExpenseChartView.swift in Sources */,
+				0A0000000000000000000157 /* UpcomingPaymentsView.swift in Sources */,
+				0A000000000000000000015A /* LoanDetailView.swift in Sources */,
+				0A000000000000000000015C /* LoanEditorView.swift in Sources */,
+				0A000000000000000000015E /* LoansListView.swift in Sources */,
+				0A0000000000000000000161 /* SalariesListView.swift in Sources */,
+				0A0000000000000000000163 /* SalaryEditorView.swift in Sources */,
+				0A0000000000000000000166 /* SavingsGoalEditorView.swift in Sources */,
+				0A0000000000000000000168 /* SavingsListView.swift in Sources */,
+				0A000000000000000000016B /* SettingsView.swift in Sources */,
+				0A000000000000000000016E /* TransactionEditorView.swift in Sources */,
+				0A0000000000000000000170 /* TransactionsListView.swift in Sources */,
+				0A0000000000000000000172 /* AppRootView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -215,18 +532,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0A0000000000000000000175 /* CalculationServiceTests.swift in Sources */,
+				0A0000000000000000000177 /* SyncServiceTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
-
-/* Begin PBXTargetDependency section */
-		0A0000000000000000000011 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 0A0000000000000000000009 /* НаЛутку */;
-			targetProxy = 0A0000000000000000000012 /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		0A0000000000000000000013 /* Debug */ = {

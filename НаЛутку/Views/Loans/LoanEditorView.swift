@@ -1,6 +1,7 @@
 import SwiftUI
 
 /// Создание и редактирование кредита.
+@MainActor
 struct LoanEditorView: View {
     @Environment(LoansViewModel.self) private var vm
     @Environment(\.dismiss) private var dismiss

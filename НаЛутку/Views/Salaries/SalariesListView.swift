@@ -1,5 +1,6 @@
 import SwiftUI
 
+@MainActor
 struct SalariesListView: View {
     @Environment(SalariesViewModel.self) private var vm
 

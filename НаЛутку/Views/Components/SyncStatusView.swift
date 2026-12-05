@@ -1,6 +1,7 @@
 import SwiftUI
 
 /// Индикатор состояния синхронизации через iCloud Drive.
+@MainActor
 struct SyncStatusView: View {
     @Environment(SyncViewModel.self) private var sync
     var compact = false
