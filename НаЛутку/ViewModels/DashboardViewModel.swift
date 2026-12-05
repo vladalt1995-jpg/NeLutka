@@ -39,6 +39,12 @@ final class DashboardViewModel {
     private(set) var monthExpenses: Decimal = 0
     private(set) var mandatoryPayments: Decimal = 0
     private(set) var availableToSpend: Decimal = 0
+    /// Остаток на карте Т-Банка. Считается от заданного остатка, не из «Можно потратить».
+    private(set) var accountBalance: Decimal = 0
+    /// Сохранённая дата остатка. nil, пока пользователь не нажал «Сохранить».
+    private(set) var savedOpeningDate: Date?
+    var openingBalance: Decimal = 0
+    var openingBalanceDate: Date = Date()
     /// Сумма ежемесячных платежей по незакрытым кредитам, которые уже начались.
     private(set) var loanBurden: Decimal = 0
     private(set) var totalLoanBalance: Decimal = 0
@@ -56,10 +62,19 @@ final class DashboardViewModel {
 
     init(modelContext: ModelContext) {
         self.modelContext = modelContext
+        loadOpeningForm()
         reload()
-        DataBus.shared.observe { [weak self] _ in
+        DataBus.shared.observe { [weak self] kind in
+            if kind == .remote { self?.loadOpeningForm() }
             self?.reload()
         }
+    }
+
+    func saveOpeningBalance() {
+        let settings = SettingsStore.fetchOrCreate(in: modelContext)
+        settings.openingBalance = openingBalance
+        settings.openingBalanceDate = openingBalanceDate
+        LocalStore.commit(modelContext)
     }
 
     func reload() {
@@ -76,7 +91,7 @@ final class DashboardViewModel {
             .filter { MonthWindow.contains($0.date, interval) }
             .reduce(Decimal(0)) { $0 + $1.amount }
         let otherIncome = monthTransactions
-            .filter { $0.amount > 0 && $0.category?.name != "Зарплата" }
+            .filter { $0.amount > 0 && $0.category?.name != CalculationService.salaryCategoryName }
             .reduce(Decimal(0)) { $0 + $1.amount }
         let spent = monthTransactions
             .filter { $0.amount < 0 }
@@ -110,6 +125,21 @@ final class DashboardViewModel {
         )
         expensesByCategory = slices(from: monthTransactions)
         upcomingPayments = upcoming(loans: loans, apartment: apartment, interval: interval)
+
+        let settings = SettingsStore.fetchOrCreate(in: modelContext)
+        savedOpeningDate = settings.openingBalanceDate
+        accountBalance = CalculationService.accountBalance(
+            openingBalance: settings.openingBalance,
+            openingDate: settings.openingBalanceDate,
+            transactions: transactions.map { ($0.date, $0.amount, $0.category?.name) },
+            salaries: salaries.map { ($0.date, $0.amount) }
+        )
+    }
+
+    private func loadOpeningForm() {
+        let settings = SettingsStore.fetchOrCreate(in: modelContext)
+        openingBalance = settings.openingBalance
+        openingBalanceDate = settings.openingBalanceDate ?? Date()
     }
 
     private func sum(_ expenses: [ApartmentExpense], _ type: ApartmentExpenseType, _ interval: DateInterval) -> Decimal {

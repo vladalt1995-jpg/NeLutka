@@ -9,6 +9,8 @@ enum CalculationService {
     /// Эти категории уже входят в обязательства (кредит, ЖКУ, аренда «коробки»).
     /// Их нельзя ещё раз передавать внутри произвольных расходов.
     static let obligationCategoryNames: Set<String> = ["Кредиты", "ЖКУ", "Дань за коробку"]
+    /// Транзакция этой категории — та же зарплата, что лежит в Salary. Второй раз в остаток её не кладём.
+    static let salaryCategoryName = "Зарплата"
 
     /// Зарплаты месяца минус обязательства минус уже потраченные произвольные расходы.
     /// `discretionaryExpenses` — положительная сумма расходов без категорий обязательств.
@@ -70,6 +72,41 @@ enum CalculationService {
         let factorK = pow(Decimal(1) + monthlyRate, paidMonths)
         let balance = principal * (factorN - factorK) / (factorN - 1)
         return roundMoney(balance)
+    }
+
+    /// Остаток на карте. Это не «Можно потратить»: заданный остаток плюс операции
+/// строго после календарного дня `openingDate`. Зарплата из Salary прибавляется, только если
+/// на тот же день нет дохода категории «Зарплата» на ту же сумму.
+    static func accountBalance(
+        openingBalance: Decimal,
+        openingDate: Date?,
+        transactions: [(date: Date, amount: Decimal, categoryName: String?)],
+        salaries: [(date: Date, amount: Decimal)],
+        calendar: Calendar = .current
+    ) -> Decimal {
+        guard let openingDate else { return openingBalance }
+        let openingDay = calendar.startOfDay(for: openingDate)
+        func isAfter(_ date: Date) -> Bool {
+            calendar.startOfDay(for: date) > openingDay
+        }
+
+        var balance = openingBalance
+        var matchedSalaryIncome: [(day: Date, amount: Decimal)] = []
+        for transaction in transactions where isAfter(transaction.date) {
+            balance += transaction.amount
+            if transaction.amount > 0, transaction.categoryName == salaryCategoryName {
+                matchedSalaryIncome.append((calendar.startOfDay(for: transaction.date), transaction.amount))
+            }
+        }
+        for salary in salaries where isAfter(salary.date) {
+            let day = calendar.startOfDay(for: salary.date)
+            if let index = matchedSalaryIncome.firstIndex(where: { $0.day == day && $0.amount == salary.amount }) {
+                matchedSalaryIncome.remove(at: index)
+                continue
+            }
+            balance += salary.amount
+        }
+        return balance
     }
 
     /// (текущие − предыдущие) × тариф. Если счётчик отмотали назад — ошибка, не ноль «наугад».

@@ -15,12 +15,18 @@ struct DashboardView: View {
             subtitle: Date.now.ruMonthYear,
             trailing: { quickAdd },
             content: {
-                AvailableToSpendCard(
-                    available: vm.availableToSpend,
-                    income: vm.monthIncome,
-                    mandatory: vm.mandatoryPayments,
-                    spent: vm.monthExpenses
-                )
+                HStack(alignment: .top, spacing: Theme.spacing) {
+                    AccountBalanceCard(
+                        balance: vm.accountBalance,
+                        openingDate: vm.savedOpeningDate
+                    )
+                    AvailableToSpendCard(
+                        available: vm.availableToSpend,
+                        income: vm.monthIncome,
+                        mandatory: vm.mandatoryPayments,
+                        spent: vm.monthExpenses
+                    )
+                }
 
                 HStack(alignment: .top, spacing: Theme.spacing) {
                     balanceCard
@@ -113,5 +119,49 @@ struct DashboardView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassCard()
         .onTapGesture { onNavigate(.loans) }
+    }
+}
+
+/// Остаток на карте. Рядом с «Можно потратить», но считается отдельно.
+struct AccountBalanceCard: View {
+    let balance: Decimal
+    /// Дата, на которую задан остаток. nil — пользователь ещё не сохранял её.
+    let openingDate: Date?
+
+    private var isNegative: Bool { balance < 0 }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(spacing: 10) {
+                Image(systemName: "creditcard.fill")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
+                Text("На счету")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Theme.textPrimary)
+            }
+
+            Text(balance.rub)
+                .font(.system(size: 56, weight: .bold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .foregroundStyle(isNegative ? Theme.expenseText : Theme.textPrimary)
+
+            Text(caption)
+                .font(.system(size: 13))
+                .foregroundStyle(Theme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .glassCard(radius: Theme.heroRadius, padding: 28, prominent: true)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var caption: String {
+        guard let openingDate else {
+            return "Карта Т-Банка. Укажите в настройках, сколько сейчас на счету и с какой даты считать."
+        }
+        return "Карта Т-Банка. Операции после \(openingDate.ruShort) уже учтены. «Можно потратить» — это другой расчёт."
     }
 }

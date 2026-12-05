@@ -18,6 +18,8 @@ struct SettingsRecord: Equatable {
     var electricityTariff: Decimal
     var husbandDisplayName: String
     var wifeDisplayName: String
+    var openingBalance: Decimal = 0
+    var openingBalanceDate: Date? = nil
 }
 
 struct CategoryRecord: Codable, Equatable {
@@ -125,7 +127,7 @@ enum SyncMoneyBox {
 
 extension SettingsRecord: Codable {
     enum CodingKeys: String, CodingKey {
-        case electricityTariff, husbandDisplayName, wifeDisplayName
+        case electricityTariff, husbandDisplayName, wifeDisplayName, openingBalance, openingBalanceDate
     }
 
     init(from decoder: Decoder) throws {
@@ -133,6 +135,8 @@ extension SettingsRecord: Codable {
         electricityTariff = try SyncMoneyBox.decode(container, forKey: .electricityTariff)
         husbandDisplayName = try container.decode(String.self, forKey: .husbandDisplayName)
         wifeDisplayName = try container.decode(String.self, forKey: .wifeDisplayName)
+        openingBalance = try SyncMoneyBox.decodeIfPresent(container, forKey: .openingBalance) ?? 0
+        openingBalanceDate = try container.decodeIfPresent(Date.self, forKey: .openingBalanceDate)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -140,6 +144,8 @@ extension SettingsRecord: Codable {
         try SyncMoneyBox.encode(electricityTariff, to: &container, forKey: .electricityTariff)
         try container.encode(husbandDisplayName, forKey: .husbandDisplayName)
         try container.encode(wifeDisplayName, forKey: .wifeDisplayName)
+        try SyncMoneyBox.encode(openingBalance, to: &container, forKey: .openingBalance)
+        try container.encodeIfPresent(openingBalanceDate, forKey: .openingBalanceDate)
     }
 }
 

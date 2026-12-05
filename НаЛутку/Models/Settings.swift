@@ -7,6 +7,9 @@ final class Settings {
     var electricityTariffStorage: String = "0"
     var husbandDisplayName: String = "Муж"
     var wifeDisplayName: String = "Жена"
+    /// Остаток на карте Т-Банка на дату `openingBalanceDate`. Не путать с «Можно потратить».
+    var openingBalanceStorage: String = "0"
+    var openingBalanceDate: Date? = nil
     /// Security-scoped bookmark выбранной папки. Только этот Mac, в JSON не пишется.
     var syncFolderBookmark: Data? = nil
     var lastSyncDate: Date? = nil
@@ -19,11 +22,18 @@ final class Settings {
         set { electricityTariffStorage = MoneyCoding.string(from: newValue) }
     }
 
+    var openingBalance: Decimal {
+        get { MoneyCoding.decimal(from: openingBalanceStorage) ?? 0 }
+        set { openingBalanceStorage = MoneyCoding.string(from: newValue) }
+    }
+
     init() {
         self.singletonKey = "settings"
         self.electricityTariffStorage = "0"
         self.husbandDisplayName = "Муж"
         self.wifeDisplayName = "Жена"
+        self.openingBalanceStorage = "0"
+        self.openingBalanceDate = nil
         self.dataUpdatedAt = Date(timeIntervalSince1970: 0)
         self.didSeedCategories = false
     }

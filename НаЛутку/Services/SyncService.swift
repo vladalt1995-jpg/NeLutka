@@ -409,7 +409,9 @@ final class SyncService {
             settings: SettingsRecord(
                 electricityTariff: settings.electricityTariff,
                 husbandDisplayName: settings.husbandDisplayName,
-                wifeDisplayName: settings.wifeDisplayName
+                wifeDisplayName: settings.wifeDisplayName,
+                openingBalance: settings.openingBalance,
+                openingBalanceDate: settings.openingBalanceDate
             ),
             categories: categories,
             transactions: transactions,
@@ -534,6 +536,8 @@ final class SyncService {
         settings.electricityTariff = snapshot.settings.electricityTariff
         settings.husbandDisplayName = snapshot.settings.husbandDisplayName
         settings.wifeDisplayName = snapshot.settings.wifeDisplayName
+        settings.openingBalance = snapshot.settings.openingBalance
+        settings.openingBalanceDate = snapshot.settings.openingBalanceDate
         settings.syncFolderBookmark = bookmark
         settings.dataUpdatedAt = snapshot.updatedAt
         settings.didSeedCategories = !snapshot.categories.isEmpty

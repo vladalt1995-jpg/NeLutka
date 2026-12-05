@@ -6,6 +6,7 @@ struct SettingsView: View {
     @Environment(ApartmentViewModel.self) private var apartment
     @Environment(TransactionsViewModel.self) private var transactions
     @Environment(SyncViewModel.self) private var sync
+    @Environment(DashboardViewModel.self) private var dashboard
 
     @State private var showFolderPicker = false
     @State private var showCategoryEditor = false
@@ -13,8 +14,9 @@ struct SettingsView: View {
     var body: some View {
         ScreenContainer(
             title: "Настройки",
-            subtitle: "Тариф, категории и синхронизация",
+            subtitle: "Счёт, тариф, категории и синхронизация",
             content: {
+                accountCard
                 tariffCard
                 categoriesCard
                 syncCard
@@ -28,6 +30,25 @@ struct SettingsView: View {
         .sheet(isPresented: $showCategoryEditor) {
             CategoryEditorSheet()
         }
+    }
+
+    private var accountCard: some View {
+        @Bindable var dashboard = dashboard
+        return VStack(alignment: .leading, spacing: 14) {
+            SectionTitle(text: "Карта Т-Банка", symbol: "creditcard.fill")
+            HStack(alignment: .bottom, spacing: 16) {
+                AmountField("Сколько сейчас на счету", value: $dashboard.openingBalance)
+                    .frame(maxWidth: 280)
+                GlassDateField(title: "Дата, на которую задан остаток", date: $dashboard.openingBalanceDate)
+                PrimaryButton("Сохранить", systemImage: "checkmark") { dashboard.saveOpeningBalance() }
+                Spacer()
+            }
+            Text("Дальше остаток меняют доходы и расходы после этой даты. Зарплата не удваивается, если она уже есть транзакцией. «Можно потратить» от этого числа не зависит.")
+                .font(.system(size: 12))
+                .foregroundStyle(Theme.textSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassCard()
     }
 
     private var tariffCard: some View {
