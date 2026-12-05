@@ -42,12 +42,23 @@ struct TransactionsListView: View {
     @State private var showEditor = false
     @State private var editing: Transaction?
 
-    private var groups: [(day: Date, items: [Transaction])] {
+    private struct DayGroup: Identifiable {
+        let day: Date
+        let items: [Transaction]
+        var id: Date { day }
+    }
+
+    private var groups: [DayGroup] {
         let calendar = Calendar.current
         let grouped = Dictionary(grouping: vm.transactions) { calendar.startOfDay(for: $0.date) }
         return grouped
-            .map { (day: $0.key, items: $0.value) }
+            .map { DayGroup(day: $0.key, items: $0.value) }
             .sorted { $0.day > $1.day }
+    }
+
+    private func openNew() {
+        editing = nil
+        showEditor = true
     }
 
     var body: some View {
@@ -55,10 +66,7 @@ struct TransactionsListView: View {
             title: "Транзакции",
             subtitle: "Доходы и расходы по общей карте",
             trailing: {
-                PrimaryButton("Добавить", systemImage: "plus") {
-                    editing = nil
-                    showEditor = true
-                }
+                PrimaryButton("Добавить", systemImage: "plus", action: openNew)
             },
             content: {
                 filterBar
@@ -71,13 +79,10 @@ struct TransactionsListView: View {
                             ? "По выбранным фильтрам ничего не найдено."
                             : "Добавьте первую трату или поступление, и они появятся здесь.",
                         actionTitle: hasFilters ? nil : "Добавить транзакцию",
-                        action: hasFilters ? nil : {
-                            editing = nil
-                            showEditor = true
-                        }
+                        action: hasFilters ? nil : openNew
                     )
                 } else {
-                    ForEach(groups, id: \.day) { group in
+                    ForEach(groups) { group in
                         VStack(alignment: .leading, spacing: 10) {
                             Text(group.day.ruDay.capitalized(with: Money.locale))
                                 .font(.system(size: 13, weight: .semibold))

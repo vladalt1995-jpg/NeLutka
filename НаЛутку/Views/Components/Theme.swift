@@ -176,30 +176,30 @@ extension Date {
 extension Color {
     /// Принимает hex («#RRGGBB») или название цвета (русское из SPEC либо английское).
     init(categoryColor raw: String?) {
-        let value = (raw ?? "").trimmingCharacters(in: .whitespaces).lowercased()
+        self = Color.resolveCategoryColor(raw)
+    }
 
-        if value.hasPrefix("#") || (value.count == 6 && UInt32(value, radix: 16) != nil) {
-            let digits = value.hasPrefix("#") ? String(value.dropFirst()) : value
-            if let hex = UInt32(digits, radix: 16) {
-                self.init(hex: hex)
-                return
-            }
+    private static func resolveCategoryColor(_ raw: String?) -> Color {
+        let value = (raw ?? "").trimmingCharacters(in: .whitespaces).lowercased()
+        let digits = value.hasPrefix("#") ? String(value.dropFirst()) : value
+        if digits.count == 6, let hex = UInt32(digits, radix: 16) {
+            return Color(hex: hex)
         }
 
         switch value {
-        case "зелёный", "зеленый", "green": self = Color(hex: 0x6E9A73)
-        case "оранжевый", "orange": self = Color(hex: 0xD98E4A)
-        case "жёлтый", "желтый", "yellow": self = Color(hex: 0xD2B04C)
-        case "красный", "red": self = Color(hex: 0xC97B7B)
-        case "синий", "blue": self = Color(hex: 0x6C8FBF)
-        case "коричневый", "brown": self = Color(hex: 0x9A7458)
-        case "фиолетовый", "purple": self = Color(hex: 0x9C86BF)
-        case "голубой", "cyan", "teal": self = Color(hex: 0x6FB1C4)
-        case "серый", "gray", "grey": self = Color(hex: 0x8C8782)
-        case "тёмно-красный", "темно-красный", "darkred": self = Color(hex: 0x9E4F55)
-        case "розовый", "pink": self = Color(hex: 0xD28FA6)
-        case "бежевый", "beige": self = Color(hex: 0xC4AE8C)
-        default: self = Theme.eucalyptus
+        case "зелёный", "зеленый", "green": return Color(hex: 0x6E9A73)
+        case "оранжевый", "orange": return Color(hex: 0xD98E4A)
+        case "жёлтый", "желтый", "yellow": return Color(hex: 0xD2B04C)
+        case "красный", "red": return Color(hex: 0xC97B7B)
+        case "синий", "blue": return Color(hex: 0x6C8FBF)
+        case "коричневый", "brown": return Color(hex: 0x9A7458)
+        case "фиолетовый", "purple": return Color(hex: 0x9C86BF)
+        case "голубой", "cyan", "teal": return Color(hex: 0x6FB1C4)
+        case "серый", "gray", "grey": return Color(hex: 0x8C8782)
+        case "тёмно-красный", "темно-красный", "darkred": return Color(hex: 0x9E4F55)
+        case "розовый", "pink": return Color(hex: 0xD28FA6)
+        case "бежевый", "beige": return Color(hex: 0xC4AE8C)
+        default: return Theme.eucalyptus
         }
     }
 }
