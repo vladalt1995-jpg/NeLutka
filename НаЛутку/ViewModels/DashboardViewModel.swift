@@ -149,8 +149,8 @@ final class DashboardViewModel {
         accountBalance = CalculationService.accountBalance(
             openingBalance: settings.openingBalance,
             openingDate: settings.openingBalanceDate,
-            transactions: transactions.map { ($0.date, $0.amount, $0.category?.name) },
-            salaries: salaries.map { ($0.date, $0.amount) }
+            transactions: transactions.map { ($0.date, $0.amount) },
+            now: now
         )
     }
 

@@ -86,11 +86,11 @@ final class CalculationServiceTests: XCTestCase {
             openingBalance: dec("50000"),
             openingDate: opening,
             transactions: [
-                (day(2026, 12, 1), dec("99999"), "Прочие доходы"),
-                (day(2026, 12, 2), dec("10000"), "Прочие доходы"),
-                (day(2026, 12, 3), dec("-3000"), "Жрачка"),
+                (day(2026, 12, 1), dec("99999")),
+                (day(2026, 12, 2), dec("10000")),
+                (day(2026, 12, 3), dec("-3000")),
             ],
-            salaries: [],
+            now: day(2026, 12, 8),
             calendar: utc
         )
         XCTAssertEqual(withMovements, dec("57000"))
@@ -99,50 +99,57 @@ final class CalculationServiceTests: XCTestCase {
             openingBalance: dec("50000"),
             openingDate: opening,
             transactions: [
-                (day(2026, 12, 2), dec("10000"), "Прочие доходы"),
+                (day(2026, 12, 2), dec("10000")),
             ],
-            salaries: [],
+            now: day(2026, 12, 8),
             calendar: utc
         )
         XCTAssertEqual(afterDelete, dec("60000"))
     }
 
-    func testAccountBalanceAddsSalaryUnlessDuplicated() {
-        let opening = day(2026, 12, 1)
-        let onlySalary = CalculationService.accountBalance(
-            openingBalance: dec("1000"),
+    func testAccountBalanceIgnoresFutureSalariesAndCountsManualIncome() {
+        let opening = day(2026, 12, 5)
+        let today = day(2026, 12, 8)
+        // 10, 15 и 25 декабря ещё не наступили и в остаток не входят.
+        // Записи Salary в формулу не передаются: на карту их вносят отдельной транзакцией.
+        let untouched = CalculationService.accountBalance(
+            openingBalance: dec("1078.52"),
             openingDate: opening,
-            transactions: [],
-            salaries: [(day(2026, 12, 5), dec("80000"))],
+            transactions: [
+                (day(2026, 12, 5), dec("50000")),
+                (day(2026, 12, 10), dec("90000")),
+                (day(2026, 12, 15), dec("-1000")),
+                (day(2026, 12, 25), dec("80000")),
+            ],
+            now: today,
             calendar: utc
         )
-        XCTAssertEqual(onlySalary, dec("81000"))
+        XCTAssertEqual(untouched, dec("1078.52"))
 
-        let duplicated = CalculationService.accountBalance(
-            openingBalance: dec("1000"),
+        let withManualIncome = CalculationService.accountBalance(
+            openingBalance: dec("1078.52"),
             openingDate: opening,
-            transactions: [(day(2026, 12, 5), dec("80000"), "Зарплата")],
-            salaries: [(day(2026, 12, 5), dec("80000"))],
+            transactions: [
+                (day(2026, 12, 6), dec("200")),
+                (day(2026, 12, 10), dec("90000")),
+                (day(2026, 12, 15), dec("40000")),
+                (day(2026, 12, 25), dec("30000")),
+            ],
+            now: today,
             calendar: utc
         )
-        XCTAssertEqual(duplicated, dec("81000"))
-
-        let otherIncomeSameDay = CalculationService.accountBalance(
-            openingBalance: 0,
-            openingDate: opening,
-            transactions: [(day(2026, 12, 5), dec("80000"), "Прочие доходы")],
-            salaries: [(day(2026, 12, 5), dec("80000"))],
-            calendar: utc
-        )
-        XCTAssertEqual(otherIncomeSameDay, dec("160000"))
+        XCTAssertEqual(withManualIncome, dec("1278.52"))
     }
 
-    func testAccountBalanceIgnoresSalaryBeforeOpeningDate() {
+    func testAccountBalanceIgnoresTransactionsOnOrBeforeOpeningDate() {
         let balance = CalculationService.accountBalance(
             openingBalance: dec("1000"),
             openingDate: day(2026, 12, 10),
-            transactions: [(day(2026, 12, 11), dec("-200"), "Жрачка")],
-            salaries: [(day(2026, 12, 1), dec("5000"))],
+            transactions: [
+                (day(2026, 12, 1), dec("5000")),
+                (day(2026, 12, 11), dec("-200")),
+            ],
+            now: day(2026, 12, 20),
             calendar: utc
         )
         XCTAssertEqual(balance, dec("800"))
@@ -160,12 +167,12 @@ final class CalculationServiceTests: XCTestCase {
         let onCard = CalculationService.accountBalance(
             openingBalance: dec("50000"),
             openingDate: day(2026, 12, 1),
-            transactions: [(day(2026, 12, 2), dec("-1000"), "Жрачка")],
-            salaries: [(day(2026, 12, 2), dec("100000"))],
+            transactions: [(day(2026, 12, 2), dec("-1000"))],
+            now: day(2026, 12, 20),
             calendar: utc
         )
         XCTAssertEqual(available, dec("38000"))
-        XCTAssertEqual(onCard, dec("149000"))
+        XCTAssertEqual(onCard, dec("49000"))
     }
 
     func testElectricityRejectsMeterRollback() {

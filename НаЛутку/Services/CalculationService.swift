@@ -74,37 +74,24 @@ enum CalculationService {
         return roundMoney(balance)
     }
 
-    /// Остаток на карте. Это не «Можно потратить»: заданный остаток плюс операции
-/// строго после календарного дня `openingDate`. Зарплата из Salary прибавляется, только если
-/// на тот же день нет дохода категории «Зарплата» на ту же сумму.
+/// Остаток на карте. Это не «Можно потратить» и не график.
+    /// Заданный остаток плюс транзакции со знаком строго после календарного дня `openingDate`
+    /// и не позже сегодня. Записи Salary сюда не входят: поступление на карту вносят транзакцией.
     static func accountBalance(
         openingBalance: Decimal,
         openingDate: Date?,
-        transactions: [(date: Date, amount: Decimal, categoryName: String?)],
-        salaries: [(date: Date, amount: Decimal)],
+        transactions: [(date: Date, amount: Decimal)],
+        now: Date = Date(),
         calendar: Calendar = .current
     ) -> Decimal {
         guard let openingDate else { return openingBalance }
         let openingDay = calendar.startOfDay(for: openingDate)
-        func isAfter(_ date: Date) -> Bool {
-            calendar.startOfDay(for: date) > openingDay
-        }
-
+        let today = calendar.startOfDay(for: now)
         var balance = openingBalance
-        var matchedSalaryIncome: [(day: Date, amount: Decimal)] = []
-        for transaction in transactions where isAfter(transaction.date) {
+        for transaction in transactions {
+            let day = calendar.startOfDay(for: transaction.date)
+            guard day > openingDay, day <= today else { continue }
             balance += transaction.amount
-            if transaction.amount > 0, transaction.categoryName == salaryCategoryName {
-                matchedSalaryIncome.append((calendar.startOfDay(for: transaction.date), transaction.amount))
-            }
-        }
-        for salary in salaries where isAfter(salary.date) {
-            let day = calendar.startOfDay(for: salary.date)
-            if let index = matchedSalaryIncome.firstIndex(where: { $0.day == day && $0.amount == salary.amount }) {
-                matchedSalaryIncome.remove(at: index)
-                continue
-            }
-            balance += salary.amount
         }
         return balance
     }
