@@ -33,6 +33,8 @@ struct DashboardView: View {
                     loanBurdenCard
                 }
 
+                MonthlyFlowChartView(flows: vm.monthlyFlows)
+
                 HStack(alignment: .top, spacing: Theme.spacing) {
                     ExpenseChartView(items: vm.expensesByCategory)
                     UpcomingPaymentsView(payments: vm.upcomingPayments)

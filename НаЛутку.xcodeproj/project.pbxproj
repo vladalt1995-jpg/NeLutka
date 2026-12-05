@@ -43,6 +43,7 @@
 		0A000000000000000000014E /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A000000000000000000014D /* Theme.swift */; };
 		0A0000000000000000000151 /* AvailableToSpendCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000150 /* AvailableToSpendCard.swift */; };
 		0A0000000000000000000153 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000152 /* DashboardView.swift */; };
+		0A0000000000000000000179 /* MonthlyFlowChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000178 /* MonthlyFlowChartView.swift */; };
 		0A0000000000000000000155 /* ExpenseChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000154 /* ExpenseChartView.swift */; };
 		0A0000000000000000000157 /* UpcomingPaymentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000156 /* UpcomingPaymentsView.swift */; };
 		0A000000000000000000015A /* LoanDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000159 /* LoanDetailView.swift */; };
@@ -105,6 +106,7 @@
 		0A000000000000000000014D /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		0A0000000000000000000150 /* AvailableToSpendCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvailableToSpendCard.swift; sourceTree = "<group>"; };
 		0A0000000000000000000152 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
+		0A0000000000000000000178 /* MonthlyFlowChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthlyFlowChartView.swift; sourceTree = "<group>"; };
 		0A0000000000000000000154 /* ExpenseChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpenseChartView.swift; sourceTree = "<group>"; };
 		0A0000000000000000000156 /* UpcomingPaymentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpcomingPaymentsView.swift; sourceTree = "<group>"; };
 		0A0000000000000000000159 /* LoanDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoanDetailView.swift; sourceTree = "<group>"; };
@@ -250,6 +252,7 @@
 				0A0000000000000000000150 /* AvailableToSpendCard.swift */,
 				0A0000000000000000000152 /* DashboardView.swift */,
 				0A0000000000000000000154 /* ExpenseChartView.swift */,
+				0A0000000000000000000178 /* MonthlyFlowChartView.swift */,
 				0A0000000000000000000156 /* UpcomingPaymentsView.swift */,
 			);
 			path = Dashboard;
@@ -513,6 +516,7 @@
 				0A0000000000000000000151 /* AvailableToSpendCard.swift in Sources */,
 				0A0000000000000000000153 /* DashboardView.swift in Sources */,
 				0A0000000000000000000155 /* ExpenseChartView.swift in Sources */,
+				0A0000000000000000000179 /* MonthlyFlowChartView.swift in Sources */,
 				0A0000000000000000000157 /* UpcomingPaymentsView.swift in Sources */,
 				0A000000000000000000015A /* LoanDetailView.swift in Sources */,
 				0A000000000000000000015C /* LoanEditorView.swift in Sources */,

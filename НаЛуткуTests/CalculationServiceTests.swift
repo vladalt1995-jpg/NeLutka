@@ -176,6 +176,39 @@ final class CalculationServiceTests: XCTestCase {
         }
     }
 
+    func testMonthlyFlowsSplitIncomeAndExpensesByMonth() {
+        let flows = DashboardViewModel.monthlyFlows(
+            transactions: [
+                (day(2026, 12, 3), dec("-1500"), "Жрачка"),
+                (day(2026, 12, 4), dec("500"), "Прочие доходы"),
+                (day(2026, 11, 20), dec("-700"), "Аптека"),
+                (day(2026, 5, 1), dec("-999"), "Жрачка"),
+            ],
+            salaries: [],
+            months: 3,
+            now: day(2026, 12, 15),
+            calendar: utc
+        )
+        XCTAssertEqual(flows.count, 3)
+        XCTAssertEqual(flows.map(\.expenses), [dec("0"), dec("700"), dec("1500")])
+        XCTAssertEqual(flows.map(\.income), [dec("0"), dec("0"), dec("500")])
+        XCTAssertEqual(flows.last?.net, dec("-1000"))
+    }
+
+    func testMonthlyFlowsDoNotDoubleCountSalaryTransaction() {
+        let flows = DashboardViewModel.monthlyFlows(
+            transactions: [(day(2026, 12, 2), dec("100000"), "Зарплата")],
+            salaries: [
+                (day(2026, 12, 2), dec("100000")),
+                (day(2026, 12, 16), dec("20000")),
+            ],
+            months: 1,
+            now: day(2026, 12, 20),
+            calendar: utc
+        )
+        XCTAssertEqual(flows.first?.income, dec("120000"))
+    }
+
     private func dec(_ text: String) -> Decimal {
         Decimal(string: text, locale: Locale(identifier: "en_US_POSIX"))!
     }

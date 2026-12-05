@@ -15,6 +15,19 @@ struct CategoryExpense: Identifiable, Equatable {
     }
 }
 
+/// Доход и расход за один календарный месяц для графика на дашборде.
+struct MonthlyFlow: Identifiable, Equatable {
+    /// Начало месяца.
+    let month: Date
+    /// Доходы месяца: все транзакции с amount > 0 плюс зарплаты из Salary, которых ещё нет транзакцией «Зарплата».
+    let income: Decimal
+    /// Положительная сумма расходов месяца: модули транзакций с amount < 0.
+    let expenses: Decimal
+
+    var id: Date { month }
+    var net: Decimal { income - expenses }
+}
+
 enum UpcomingPaymentKind: Equatable {
     case loan
     case apartment
@@ -50,6 +63,8 @@ final class DashboardViewModel {
     private(set) var totalLoanBalance: Decimal = 0
     private(set) var expensesByCategory: [CategoryExpense] = []
     private(set) var upcomingPayments: [UpcomingPayment] = []
+    /// Последние месяцы по порядку, старый первым; последний элемент — текущий месяц.
+    private(set) var monthlyFlows: [MonthlyFlow] = []
 
     /// Доля платежей к доходу месяца, 0…1. Это не деньги, поэтому здесь Double.
     var loanBurdenRatio: Double {
@@ -126,6 +141,11 @@ final class DashboardViewModel {
         expensesByCategory = slices(from: monthTransactions)
         upcomingPayments = upcoming(loans: loans, apartment: apartment, interval: interval)
 
+        monthlyFlows = Self.monthlyFlows(
+            transactions: transactions.map { ($0.date, $0.amount, $0.category?.name) },
+            salaries: salaries.map { ($0.date, $0.amount) }
+        )
+
         let settings = SettingsStore.fetchOrCreate(in: modelContext)
         savedOpeningDate = settings.openingBalanceDate
         accountBalance = CalculationService.accountBalance(
@@ -134,6 +154,52 @@ final class DashboardViewModel {
             transactions: transactions.map { ($0.date, $0.amount, $0.category?.name) },
             salaries: salaries.map { ($0.date, $0.amount) }
         )
+    }
+
+    /// Доход и расход за `months` последних месяцев (включая текущий), от старого к новому.
+    /// Зарплата, которая уже лежит транзакцией «Зарплата» (тот же день и та же сумма), второй раз не считается.
+    nonisolated static func monthlyFlows(
+        transactions: [(date: Date, amount: Decimal, categoryName: String?)],
+        salaries: [(date: Date, amount: Decimal)],
+        months: Int = 6,
+        now: Date = Date(),
+        calendar: Calendar = .current
+    ) -> [MonthlyFlow] {
+        guard months > 0 else { return [] }
+        let currentStart = MonthWindow.interval(containing: now, calendar: calendar).start
+
+        var flows: [MonthlyFlow] = []
+        for offset in stride(from: months - 1, through: 0, by: -1) {
+            guard let monthDate = calendar.date(byAdding: .month, value: -offset, to: currentStart) else { continue }
+            let interval = MonthWindow.interval(containing: monthDate, calendar: calendar)
+
+            var income = Decimal(0)
+            var expenses = Decimal(0)
+            var salaryTransactions: [(day: Date, amount: Decimal)] = []
+
+            for transaction in transactions where MonthWindow.contains(transaction.date, interval) {
+                if transaction.amount > 0 {
+                    income += transaction.amount
+                    if transaction.categoryName == CalculationService.salaryCategoryName {
+                        salaryTransactions.append((calendar.startOfDay(for: transaction.date), transaction.amount))
+                    }
+                } else if transaction.amount < 0 {
+                    expenses += -transaction.amount
+                }
+            }
+
+            for salary in salaries where MonthWindow.contains(salary.date, interval) {
+                let day = calendar.startOfDay(for: salary.date)
+                if let index = salaryTransactions.firstIndex(where: { $0.day == day && $0.amount == salary.amount }) {
+                    salaryTransactions.remove(at: index)
+                    continue
+                }
+                income += salary.amount
+            }
+
+            flows.append(MonthlyFlow(month: interval.start, income: income, expenses: expenses))
+        }
+        return flows
     }
 
     private func loadOpeningForm() {
