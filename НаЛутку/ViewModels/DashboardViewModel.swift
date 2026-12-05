@@ -93,7 +93,8 @@ final class DashboardViewModel {
     }
 
     func reload() {
-        let interval = MonthWindow.interval(containing: Date())
+        let now = Date()
+        let interval = MonthWindow.interval(containing: now)
         monthInterval = interval
 
         let transactions = (try? modelContext.fetch(FetchDescriptor<Transaction>())) ?? []
@@ -105,15 +106,17 @@ final class DashboardViewModel {
         let salarySum = salaries
             .filter { MonthWindow.contains($0.date, interval) }
             .reduce(Decimal(0)) { $0 + $1.amount }
-        let otherIncome = monthTransactions
-            .filter { $0.amount > 0 && $0.category?.name != CalculationService.salaryCategoryName }
-            .reduce(Decimal(0)) { $0 + $1.amount }
-        let spent = monthTransactions
-            .filter { $0.amount < 0 }
-            .reduce(Decimal(0)) { $0 + (-$1.amount) }
 
-        monthIncome = salarySum + otherIncome
-        monthExpenses = spent
+        let ledgerTransactions = transactions.map { ($0.date, $0.amount, $0.category?.name) }
+        let ledgerSalaries = salaries.map { ($0.date, $0.amount) }
+        monthlyFlows = Self.monthlyFlows(
+            transactions: ledgerTransactions,
+            salaries: ledgerSalaries,
+            now: now
+        )
+        // Текущий столбец графика и карточки месяца — одни и те же числа.
+        monthIncome = monthlyFlows.last?.income ?? 0
+        monthExpenses = monthlyFlows.last?.expenses ?? 0
         monthBalance = monthIncome - monthExpenses
 
         let loanPayments = loans.reduce(Decimal(0)) { partial, loan in
@@ -140,11 +143,6 @@ final class DashboardViewModel {
         )
         expensesByCategory = slices(from: monthTransactions)
         upcomingPayments = upcoming(loans: loans, apartment: apartment, interval: interval)
-
-        monthlyFlows = Self.monthlyFlows(
-            transactions: transactions.map { ($0.date, $0.amount, $0.category?.name) },
-            salaries: salaries.map { ($0.date, $0.amount) }
-        )
 
         let settings = SettingsStore.fetchOrCreate(in: modelContext)
         savedOpeningDate = settings.openingBalanceDate

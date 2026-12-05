@@ -195,6 +195,19 @@ final class CalculationServiceTests: XCTestCase {
         XCTAssertEqual(flows.last?.net, dec("-1000"))
     }
 
+    func testMonthlyFlowsCountSalaryThatExistsOnlyAsTransaction() {
+        let flows = DashboardViewModel.monthlyFlows(
+            transactions: [(day(2026, 12, 2), dec("100000"), "Зарплата")],
+            salaries: [],
+            months: 1,
+            now: day(2026, 12, 20),
+            calendar: utc
+        )
+        XCTAssertEqual(flows.count, 1)
+        XCTAssertEqual(flows.first?.income, dec("100000"))
+        XCTAssertEqual(flows.first?.expenses, dec("0"))
+    }
+
     func testMonthlyFlowsDoNotDoubleCountSalaryTransaction() {
         let flows = DashboardViewModel.monthlyFlows(
             transactions: [(day(2026, 12, 2), dec("100000"), "Зарплата")],
