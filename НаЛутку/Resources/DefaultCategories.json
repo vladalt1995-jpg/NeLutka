@@ -1,0 +1,23 @@
+[
+  {"id": "11111111-0001-4000-8000-000000000001", "name": "Жрачка", "icon": "cart", "color": "зелёный", "isIncome": false},
+  {"id": "11111111-0001-4000-8000-000000000002", "name": "Рестораны", "icon": "fork.knife", "color": "оранжевый", "isIncome": false},
+  {"id": "11111111-0001-4000-8000-000000000003", "name": "Доставка еды", "icon": "shippingbox", "color": "жёлтый", "isIncome": false},
+  {"id": "11111111-0001-4000-8000-000000000004", "name": "Энергетики", "icon": "bolt.fill", "color": "красный", "isIncome": false},
+  {"id": "11111111-0001-4000-8000-000000000005", "name": "Электронки", "icon": "laptopcomputer", "color": "синий", "isIncome": false},
+  {"id": "11111111-0001-4000-8000-000000000006", "name": "Собака", "icon": "pawprint", "color": "коричневый", "isIncome": false},
+  {"id": "11111111-0001-4000-8000-000000000007", "name": "Развлечения", "icon": "gamecontroller", "color": "фиолетовый", "isIncome": false},
+  {"id": "11111111-0001-4000-8000-000000000008", "name": "Поездки", "icon": "airplane", "color": "голубой", "isIncome": false},
+  {"id": "11111111-0001-4000-8000-000000000009", "name": "Связь", "icon": "phone", "color": "серый", "isIncome": false},
+  {"id": "11111111-0001-4000-8000-00000000000A", "name": "Кредиты", "icon": "creditcard", "color": "тёмно-красный", "isIncome": false},
+  {"id": "11111111-0001-4000-8000-00000000000B", "name": "Одежда", "icon": "tshirt", "color": "розовый", "isIncome": false},
+  {"id": "11111111-0001-4000-8000-00000000000C", "name": "Аптека", "icon": "cross.case", "color": "зелёный", "isIncome": false},
+  {"id": "11111111-0001-4000-8000-00000000000D", "name": "Бытовуха", "icon": "house", "color": "бежевый", "isIncome": false},
+  {"id": "11111111-0001-4000-8000-00000000000E", "name": "Непредвиденные расходы", "icon": "exclamationmark.triangle", "color": "оранжевый", "isIncome": false},
+  {"id": "11111111-0001-4000-8000-00000000000F", "name": "Интернет", "icon": "wifi", "color": "синий", "isIncome": false},
+  {"id": "11111111-0001-4000-8000-000000000010", "name": "Дань за коробку", "icon": "building.2", "color": "серый", "isIncome": false},
+  {"id": "11111111-0001-4000-8000-000000000011", "name": "ЖКУ", "icon": "drop", "color": "голубой", "isIncome": false},
+  {"id": "11111111-0001-4000-8000-000000000012", "name": "Пк Клуб", "icon": "desktopcomputer", "color": "фиолетовый", "isIncome": false},
+  {"id": "11111111-0001-4000-8000-000000000013", "name": "Алкоголь", "icon": "wineglass", "color": "красный", "isIncome": false},
+  {"id": "11111111-0001-4000-8000-000000000014", "name": "Зарплата", "icon": "banknote", "color": "зелёный", "isIncome": true},
+  {"id": "11111111-0001-4000-8000-000000000015", "name": "Прочие доходы", "icon": "plus.circle", "color": "зелёный", "isIncome": true}
+]
