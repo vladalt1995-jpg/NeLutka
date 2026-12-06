@@ -46,6 +46,9 @@ final class SyncService {
     private var isApplying = false
     private var isSyncing = false
     private var needsAnotherSync = false
+    private var pendingPush: Task<Void, Never>?
+    /// Координация файла не на главном потоке: iCloud может отвечать долго.
+    private let ioQueue = DispatchQueue(label: "dev.guanodev.nalutku.sync-io", qos: .utility)
 
     private(set) var status: SyncStatus = .notConfigured
     private(set) var lastSyncDate: Date?
@@ -100,6 +103,8 @@ final class SyncService {
     }
 
     func syncNow() {
+        pendingPush?.cancel()
+        pendingPush = nil
         if isSyncing {
             needsAnotherSync = true
             return
@@ -120,7 +125,13 @@ final class SyncService {
         let settings = SettingsStore.fetchOrCreate(in: modelContext)
         settings.dataUpdatedAt = SyncClock.now()
         try? modelContext.save()
-        syncNow()
+        // Несколько правок подряд пишут файл один раз, а не на каждое сохранение.
+        pendingPush?.cancel()
+        pendingPush = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            guard let self, !Task.isCancelled else { return }
+            self.syncNow()
+        }
     }
 
     func fail(_ message: String) {
@@ -275,6 +286,34 @@ final class SyncService {
 
     private func readSnapshot(in directory: URL) throws -> SyncSnapshot? {
         let fileURL = directory.appendingPathComponent(SyncFile.name, isDirectory: false)
+        let data = try coordinatedRead(fileURL)
+        guard let data else { return nil }
+        return try SyncFile.decode(data)
+    }
+
+    private func writeSnapshot(_ snapshot: SyncSnapshot, to directory: URL) throws {
+        let fileURL = directory.appendingPathComponent(SyncFile.name, isDirectory: false)
+        let data = try SyncFile.encode(snapshot)
+        try coordinatedWrite(data, to: fileURL)
+    }
+
+    private func coordinatedRead(_ fileURL: URL) throws -> Data? {
+        var result: Result<Data?, Error>!
+        ioQueue.sync {
+            result = Result { try Self.readFile(fileURL) }
+        }
+        return try result.get()
+    }
+
+    private func coordinatedWrite(_ data: Data, to fileURL: URL) throws {
+        var result: Result<Void, Error>!
+        ioQueue.sync {
+            result = Result { try Self.writeFile(data, to: fileURL) }
+        }
+        try result.get()
+    }
+
+    private nonisolated static func readFile(_ fileURL: URL) throws -> Data? {
         var isDirectory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: fileURL.path, isDirectory: &isDirectory), !isDirectory.boolValue else {
             return nil
@@ -291,13 +330,10 @@ final class SyncService {
         }
         if let coordinationError { throw coordinationError }
         if let caught { throw caught }
-        guard let data else { return nil }
-        return try SyncFile.decode(data)
+        return data
     }
 
-    private func writeSnapshot(_ snapshot: SyncSnapshot, to directory: URL) throws {
-        let fileURL = directory.appendingPathComponent(SyncFile.name, isDirectory: false)
-        let data = try SyncFile.encode(snapshot)
+    private nonisolated static func writeFile(_ data: Data, to fileURL: URL) throws {
         var caught: Error?
         var coordinationError: NSError?
         NSFileCoordinator().coordinate(writingItemAt: fileURL, options: .forReplacing, error: &coordinationError) { url in

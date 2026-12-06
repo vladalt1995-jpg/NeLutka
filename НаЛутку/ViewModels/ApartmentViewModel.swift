@@ -6,6 +6,7 @@ import SwiftData
 @Observable
 final class ApartmentViewModel {
     private let modelContext: ModelContext
+    private var expenses: [ApartmentExpense] = []
 
     var rentAmount: Decimal = 0
     var zhkuAmount: Decimal = 0
@@ -40,8 +41,7 @@ final class ApartmentViewModel {
     }
 
     func entries(of type: ApartmentExpenseType) -> [ApartmentExpense] {
-        let all = (try? modelContext.fetch(FetchDescriptor<ApartmentExpense>())) ?? []
-        return all.filter { $0.type == type }.sorted { $0.date > $1.date }
+        expenses.filter { $0.type == type }.sorted { $0.date > $1.date }
     }
 
     /// Пишет аренду, ЖКУ и тариф за текущий месяц. Электричество — только если показания не уменьшились.
@@ -49,7 +49,8 @@ final class ApartmentViewModel {
         let settings = SettingsStore.fetchOrCreate(in: modelContext)
         settings.electricityTariff = electricityTariff
         let interval = MonthWindow.interval(containing: Date())
-        let all = (try? modelContext.fetch(FetchDescriptor<ApartmentExpense>())) ?? []
+        refreshExpenses()
+        let all = expenses
         upsert(all, .rent, amount: rentAmount, previous: nil, current: nil, tariff: nil, interval: interval)
         upsert(all, .zhku, amount: zhkuAmount, previous: nil, current: nil, tariff: nil, interval: interval)
         if (try? CalculationService.electricityAmount(previous: previousReading, current: currentReading, tariff: electricityTariff)) != nil {
@@ -64,6 +65,7 @@ final class ApartmentViewModel {
                 interval: interval
             )
         }
+        refreshExpenses()
         LocalStore.commit(modelContext)
     }
 
@@ -71,7 +73,8 @@ final class ApartmentViewModel {
         let settings = SettingsStore.fetchOrCreate(in: modelContext)
         electricityTariff = settings.electricityTariff
         let interval = MonthWindow.interval(containing: Date())
-        let all = (try? modelContext.fetch(FetchDescriptor<ApartmentExpense>())) ?? []
+        refreshExpenses()
+        let all = expenses
         rentAmount = latest(all, .rent, interval)?.amount ?? 0
         zhkuAmount = latest(all, .zhku, interval)?.amount ?? 0
         if let meter = latest(all, .electricity, interval) {
@@ -85,6 +88,10 @@ final class ApartmentViewModel {
             previousReading = 0
             currentReading = 0
         }
+    }
+
+    private func refreshExpenses() {
+        expenses = (try? modelContext.fetch(FetchDescriptor<ApartmentExpense>())) ?? []
     }
 
     private func latest(_ all: [ApartmentExpense], _ type: ApartmentExpenseType, _ interval: DateInterval) -> ApartmentExpense? {

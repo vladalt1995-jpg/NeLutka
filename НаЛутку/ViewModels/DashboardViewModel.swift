@@ -165,39 +165,52 @@ final class DashboardViewModel {
     ) -> [MonthlyFlow] {
         guard months > 0 else { return [] }
         let currentStart = MonthWindow.interval(containing: now, calendar: calendar).start
-
-        var flows: [MonthlyFlow] = []
+        var monthsAxis: [Date] = []
+        monthsAxis.reserveCapacity(months)
         for offset in stride(from: months - 1, through: 0, by: -1) {
             guard let monthDate = calendar.date(byAdding: .month, value: -offset, to: currentStart) else { continue }
-            let interval = MonthWindow.interval(containing: monthDate, calendar: calendar)
+            monthsAxis.append(MonthWindow.interval(containing: monthDate, calendar: calendar).start)
+        }
+        guard !monthsAxis.isEmpty else { return [] }
 
+        struct Bucket {
             var income = Decimal(0)
             var expenses = Decimal(0)
-            var salaryTransactions: [(day: Date, amount: Decimal)] = []
-
-            for transaction in transactions where MonthWindow.contains(transaction.date, interval) {
-                if transaction.amount > 0 {
-                    income += transaction.amount
-                    if transaction.categoryName == CalculationService.salaryCategoryName {
-                        salaryTransactions.append((calendar.startOfDay(for: transaction.date), transaction.amount))
-                    }
-                } else if transaction.amount < 0 {
-                    expenses += -transaction.amount
-                }
-            }
-
-            for salary in salaries where MonthWindow.contains(salary.date, interval) {
-                let day = calendar.startOfDay(for: salary.date)
-                if let index = salaryTransactions.firstIndex(where: { $0.day == day && $0.amount == salary.amount }) {
-                    salaryTransactions.remove(at: index)
-                    continue
-                }
-                income += salary.amount
-            }
-
-            flows.append(MonthlyFlow(month: interval.start, income: income, expenses: expenses))
+            var salaryMarks: [(day: Date, amount: Decimal)] = []
         }
-        return flows
+        var buckets = [Date: Bucket](uniqueKeysWithValues: monthsAxis.map { ($0, Bucket()) })
+
+        for transaction in transactions {
+            let month = MonthWindow.interval(containing: transaction.date, calendar: calendar).start
+            guard var bucket = buckets[month] else { continue }
+            if transaction.amount > 0 {
+                bucket.income += transaction.amount
+                if transaction.categoryName == CalculationService.salaryCategoryName {
+                    bucket.salaryMarks.append((calendar.startOfDay(for: transaction.date), transaction.amount))
+                }
+            } else if transaction.amount < 0 {
+                bucket.expenses += -transaction.amount
+            }
+            buckets[month] = bucket
+        }
+
+        for salary in salaries {
+            let month = MonthWindow.interval(containing: salary.date, calendar: calendar).start
+            guard var bucket = buckets[month] else { continue }
+            let day = calendar.startOfDay(for: salary.date)
+            if let index = bucket.salaryMarks.firstIndex(where: { $0.day == day && $0.amount == salary.amount }) {
+                bucket.salaryMarks.remove(at: index)
+                buckets[month] = bucket
+                continue
+            }
+            bucket.income += salary.amount
+            buckets[month] = bucket
+        }
+
+        return monthsAxis.map { start in
+            let bucket = buckets[start] ?? Bucket()
+            return MonthlyFlow(month: start, income: bucket.income, expenses: bucket.expenses)
+        }
     }
 
     private func loadOpeningForm() {

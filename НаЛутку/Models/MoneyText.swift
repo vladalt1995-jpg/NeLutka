@@ -5,16 +5,9 @@ import Foundation
 enum MoneyCoding {
     static func string(from value: Decimal) -> String {
         if value == 0 { return "0" }
-        let formatter = NumberFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.numberStyle = .decimal
-        formatter.usesGroupingSeparator = false
-        formatter.minimumFractionDigits = 0
-        formatter.maximumFractionDigits = 38
-        formatter.decimalSeparator = "."
-        formatter.minusSign = "-"
-        formatter.positivePrefix = ""
-        return formatter.string(from: NSDecimalNumber(decimal: value)) ?? "0"
+        var decimal = value
+        let locale = Locale(identifier: "en_US_POSIX")
+        return NSDecimalString(&decimal, locale) ?? "0"
     }
 
     static func decimal(from text: String) -> Decimal? {

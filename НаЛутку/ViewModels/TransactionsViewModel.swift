@@ -8,32 +8,18 @@ final class TransactionsViewModel {
     private let modelContext: ModelContext
     private var stored: [Transaction] = []
 
-    var dateFrom: Date?
-    var dateTo: Date?
-    var categoryFilter: Category?
-
-    /// Уже отфильтрованные, по убыванию даты.
-    var transactions: [Transaction] {
-        let calendar = Calendar.current
-        let from = dateFrom
-        let to = dateTo
-        let category = categoryFilter
-        return stored.filter { item in
-            if let from {
-                if item.date < calendar.startOfDay(for: from) { return false }
-            }
-            if let to {
-                let end = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: to)) ?? to
-                if item.date >= end { return false }
-            }
-            if let category, item.category?.id != category.id { return false }
-            return true
-        }
-        .sorted { lhs, rhs in
-            if lhs.date != rhs.date { return lhs.date > rhs.date }
-            return lhs.createdAt > rhs.createdAt
-        }
+    var dateFrom: Date? {
+        didSet { publishFilter() }
     }
+    var dateTo: Date? {
+        didSet { publishFilter() }
+    }
+    var categoryFilter: Category? {
+        didSet { publishFilter() }
+    }
+
+    /// Уже отфильтрованные, по убыванию даты. Список пересобирается при смене фильтра или reload, не при каждом чтении.
+    private(set) var transactions: [Transaction] = []
 
     private(set) var categories: [Category] = []
 
@@ -51,6 +37,27 @@ final class TransactionsViewModel {
         categories = fetched.sorted { lhs, rhs in
             if lhs.isIncome != rhs.isIncome { return !lhs.isIncome && rhs.isIncome }
             return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
+        }
+        publishFilter()
+    }
+
+    private func publishFilter() {
+        let calendar = Calendar.current
+        let from = dateFrom
+        let to = dateTo
+        let category = categoryFilter
+        transactions = stored.filter { item in
+            if let from, item.date < calendar.startOfDay(for: from) { return false }
+            if let to {
+                let end = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: to)) ?? to
+                if item.date >= end { return false }
+            }
+            if let category, item.category?.id != category.id { return false }
+            return true
+        }
+        .sorted { lhs, rhs in
+            if lhs.date != rhs.date { return lhs.date > rhs.date }
+            return lhs.createdAt > rhs.createdAt
         }
     }
 

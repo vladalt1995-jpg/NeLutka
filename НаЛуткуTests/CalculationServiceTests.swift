@@ -183,6 +183,47 @@ final class CalculationServiceTests: XCTestCase {
         }
     }
 
+    func testAccountBalanceKeepsOpeningWhenLedgerIsEmpty() {
+        let balance = CalculationService.accountBalance(
+            openingBalance: dec("1078.52"),
+            openingDate: day(2026, 12, 5),
+            transactions: [(day(2026, 12, 6), dec("0"))],
+            now: day(2026, 12, 8),
+            calendar: utc
+        )
+        XCTAssertEqual(balance, dec("1078.52"))
+        let noDate = CalculationService.accountBalance(
+            openingBalance: dec("1078.52"),
+            openingDate: nil,
+            transactions: [(day(2026, 12, 6), dec("10"))],
+            now: day(2026, 12, 8),
+            calendar: utc
+        )
+        XCTAssertEqual(noDate, dec("1078.52"))
+    }
+
+    func testMoneyCodingRoundTripKeepsFraction() {
+        let value = dec("-1078.52")
+        let text = MoneyCoding.string(from: value)
+        XCTAssertFalse(text.contains(","))
+        XCTAssertFalse(text.contains("e"))
+        XCTAssertEqual(MoneyCoding.decimal(from: text), value)
+        XCTAssertNil(MoneyCoding.decimal(from: "  "))
+    }
+
+    func testMonthlyFlowsEmptyDataStillReturnsMonths() {
+        let flows = DashboardViewModel.monthlyFlows(
+            transactions: [],
+            salaries: [],
+            months: 2,
+            now: day(2026, 12, 1),
+            calendar: utc
+        )
+        XCTAssertEqual(flows.count, 2)
+        XCTAssertEqual(flows.map(\.income), [dec("0"), dec("0")])
+        XCTAssertEqual(flows.map(\.expenses), [dec("0"), dec("0")])
+    }
+
     func testMonthlyFlowsSplitIncomeAndExpensesByMonth() {
         let flows = DashboardViewModel.monthlyFlows(
             transactions: [
