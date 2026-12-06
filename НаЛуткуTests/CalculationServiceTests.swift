@@ -2,6 +2,63 @@ import XCTest
 @testable import Nalutku
 
 final class CalculationServiceTests: XCTestCase {
+    func testAvailableToSpendMatchesItsThreeTerms() {
+        let salaries = dec("100000")
+        let loans = dec("15000")
+        let rent = dec("30000")
+        let electricity = dec("1000")
+        let zhku = dec("4000")
+        let discretionary = CalculationService.discretionaryTotal(expenses: [
+            ("Жрачка", dec("-10000")),
+            ("Кредиты", dec("-15000")),
+            ("Дань за коробку", dec("-30000")),
+            ("ЖКУ", dec("-4000")),
+            ("Алкоголь", dec("-2000")),
+        ])
+        let obligations = loans + rent + electricity + zhku
+        let available = CalculationService.availableToSpend(
+            salariesReceived: salaries,
+            loanMonthlyPayments: loans,
+            rent: rent,
+            electricity: electricity,
+            zhku: zhku,
+            discretionaryExpenses: discretionary
+        )
+        XCTAssertEqual(discretionary, dec("12000"))
+        XCTAssertEqual(obligations, dec("50000"))
+        XCTAssertEqual(available, salaries - obligations - discretionary)
+    }
+
+    func testUpcomingPaymentsSkipPastDates() {
+        let today = day(2026, 12, 6)
+        let yesterday = day(2026, 12, 5)
+        let tomorrow = day(2026, 12, 7)
+        let overdueLoan = UUID()
+        let nextLoan = UUID()
+        let pastRent = UUID()
+        let todayZhku = UUID()
+        let payments = DashboardViewModel.upcomingPayments(
+            loans: [
+                (
+                    "Ипотека",
+                    [
+                        (overdueLoan, yesterday, dec("1000"), false),
+                        (nextLoan, tomorrow, dec("1100"), false),
+                    ]
+                ),
+            ],
+            apartment: [
+                (pastRent, "Аренда", yesterday, dec("30000")),
+                (todayZhku, "ЖКУ", today, dec("4000")),
+            ],
+            now: today,
+            calendar: utc
+        )
+        XCTAssertEqual(payments.map(\.title), ["ЖКУ", "Ипотека"])
+        XCTAssertEqual(payments.map(\.amount), [dec("4000"), dec("1100")])
+        XCTAssertFalse(payments.contains { $0.id == overdueLoan || $0.id == pastRent })
+    }
+
     func testAvailableToSpendSubtractsObligationsAndDiscretionary() {
         let available = CalculationService.availableToSpend(
             salariesReceived: dec("100000"),

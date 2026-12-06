@@ -51,6 +51,9 @@ final class DashboardViewModel {
     private(set) var monthIncome: Decimal = 0
     private(set) var monthExpenses: Decimal = 0
     private(set) var mandatoryPayments: Decimal = 0
+    /// Три слагаемых «Можно потратить»: зарплаты месяца, обязательства и прочие расходы.
+    private(set) var monthSalaries: Decimal = 0
+    private(set) var discretionaryExpenses: Decimal = 0
     private(set) var availableToSpend: Decimal = 0
     /// Остаток на карте Т-Банка. Считается от заданного остатка, не из «Можно потратить».
     private(set) var accountBalance: Decimal = 0
@@ -106,6 +109,7 @@ final class DashboardViewModel {
         let salarySum = salaries
             .filter { MonthWindow.contains($0.date, interval) }
             .reduce(Decimal(0)) { $0 + $1.amount }
+        monthSalaries = salarySum
 
         let ledgerTransactions = transactions.map { ($0.date, $0.amount, $0.category?.name) }
         let ledgerSalaries = salaries.map { ($0.date, $0.amount) }
@@ -133,6 +137,7 @@ final class DashboardViewModel {
         let discretionary = CalculationService.discretionaryTotal(
             expenses: monthTransactions.map { ($0.category?.name, $0.amount) }
         )
+        discretionaryExpenses = discretionary
         availableToSpend = CalculationService.availableToSpend(
             salariesReceived: salarySum,
             loanMonthlyPayments: loanPayments,
@@ -142,7 +147,16 @@ final class DashboardViewModel {
             discretionaryExpenses: discretionary
         )
         expensesByCategory = slices(from: monthTransactions)
-        upcomingPayments = upcoming(loans: loans, apartment: apartment, interval: interval)
+        upcomingPayments = Self.upcomingPayments(
+            loans: loans.map { loan in
+                (
+                    loan.name,
+                    loan.payments.map { ($0.id, $0.date, $0.amount, $0.isPaid) }
+                )
+            },
+            apartment: apartment.map { ($0.id, $0.type.title, $0.date, $0.amount) },
+            now: now
+        )
 
         let settings = SettingsStore.fetchOrCreate(in: modelContext)
         savedOpeningDate = settings.openingBalanceDate
@@ -238,17 +252,32 @@ final class DashboardViewModel {
             .sorted { $0.amount > $1.amount }
     }
 
-    private func upcoming(loans: [Loan], apartment: [ApartmentExpense], interval: DateInterval) -> [UpcomingPayment] {
+    /// Ближайший неоплаченный платёж по каждому кредиту и записи квартиры, начиная с сегодняшнего дня.
+    nonisolated static func upcomingPayments(
+        loans: [(name: String, payments: [(id: UUID, date: Date, amount: Decimal, isPaid: Bool)])],
+        apartment: [(id: UUID, title: String, date: Date, amount: Decimal)],
+        now: Date = Date(),
+        calendar: Calendar = .current
+    ) -> [UpcomingPayment] {
+        let today = calendar.startOfDay(for: now)
+        func isCurrentOrFuture(_ date: Date) -> Bool {
+            calendar.startOfDay(for: date) >= today
+        }
+
         var items: [UpcomingPayment] = []
         for loan in loans {
-            guard let next = loan.payments.filter({ !$0.isPaid }).sorted(by: { $0.date < $1.date }).first else { continue }
+            guard let next = loan.payments
+                .filter({ !$0.isPaid && isCurrentOrFuture($0.date) })
+                .sorted(by: { $0.date < $1.date })
+                .first
+            else { continue }
             items.append(UpcomingPayment(id: next.id, title: loan.name, date: next.date, amount: next.amount, kind: .loan))
         }
-        for expense in apartment where MonthWindow.contains(expense.date, interval) && expense.amount > 0 {
+        for expense in apartment where expense.amount > 0 && isCurrentOrFuture(expense.date) {
             items.append(
                 UpcomingPayment(
                     id: expense.id,
-                    title: expense.type.title,
+                    title: expense.title,
                     date: expense.date,
                     amount: expense.amount,
                     kind: .apartment

@@ -3,9 +3,12 @@ import SwiftUI
 /// Главная карточка «Можно потратить»: стекло с сильным размытием и эвкалиптовой обводкой.
 struct AvailableToSpendCard: View {
     let available: Decimal
-    let income: Decimal
+    /// Зарплаты месяца — первое слагаемое формулы.
+    let salaries: Decimal
+    /// Кредиты, аренда, электричество и ЖКУ.
     let mandatory: Decimal
-    let spent: Decimal
+    /// Расходы месяца без категорий обязательств.
+    let discretionary: Decimal
 
     private var isNegative: Bool { available < 0 }
 
@@ -39,9 +42,9 @@ struct AvailableToSpendCard: View {
             Divider().overlay(Theme.hairline)
 
             HStack(alignment: .top, spacing: 20) {
-                breakdown("Доходы", amount: income)
+                breakdown("Зарплаты", amount: salaries)
                 breakdown("Обязательные", amount: mandatory)
-                breakdown("Потрачено", amount: spent)
+                breakdown("Прочие расходы", amount: discretionary)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

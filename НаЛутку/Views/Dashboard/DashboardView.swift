@@ -23,9 +23,9 @@ struct DashboardView: View {
                     .appearStagger(0)
                     AvailableToSpendCard(
                         available: vm.availableToSpend,
-                        income: vm.monthIncome,
+                        salaries: vm.monthSalaries,
                         mandatory: vm.mandatoryPayments,
-                        spent: vm.monthExpenses
+                        discretionary: vm.discretionaryExpenses
                     )
                     .appearStagger(1)
                 }
