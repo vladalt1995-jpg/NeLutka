@@ -9,7 +9,7 @@ struct CategoryIcon: View {
     var body: some View {
         ZStack {
             Circle().fill(Theme.eucalyptusLight.opacity(0.35))
-            Circle().strokeBorder(Theme.glassStroke, lineWidth: 1)
+            Circle().strokeBorder(Theme.hairline, lineWidth: 1)
             Image(systemName: symbol)
                 .font(.system(size: size * 0.42, weight: .medium))
                 .foregroundStyle(tint)
@@ -63,16 +63,14 @@ struct CategoryPicker: View {
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 6)
-            .background {
-                shape.fill(.ultraThinMaterial)
-                shape.fill(isSelected ? Theme.eucalyptusLight.opacity(0.35) : Theme.glassTint)
-            }
+            .background(shape.fill(isSelected ? Theme.eucalyptusLight.opacity(0.4) : Theme.fieldFill))
             .overlay {
-                shape.strokeBorder(isSelected ? Theme.accent : Theme.glassStroke, lineWidth: isSelected ? 1.5 : 1)
+                shape.strokeBorder(isSelected ? Theme.accentStrong : Theme.hairline, lineWidth: isSelected ? 1.5 : 1)
             }
             .contentShape(shape)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(category.name)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

@@ -19,22 +19,34 @@ struct ScreenContainer<Trailing: View, Content: View>: View {
         self.content = content()
     }
 
+    private var titleBlock: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.system(size: 30, weight: .bold))
+                .foregroundStyle(Theme.textPrimary)
+                .lineLimit(2)
+            if let subtitle {
+                Text(subtitle)
+                    .font(.system(size: 15))
+                    .foregroundStyle(Theme.textSecondary)
+                    .lineLimit(2)
+            }
+        }
+    }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Theme.spacing) {
-                HStack(alignment: .firstTextBaseline, spacing: 16) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(title)
-                            .font(.system(size: 30, weight: .bold))
-                            .foregroundStyle(Theme.textPrimary)
-                        if let subtitle {
-                            Text(subtitle)
-                                .font(.system(size: 15))
-                                .foregroundStyle(Theme.textSecondary)
-                        }
+            LazyVStack(alignment: .leading, spacing: Theme.spacing) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 16) {
+                        titleBlock
+                        Spacer(minLength: 12)
+                        trailing
                     }
-                    Spacer(minLength: 12)
-                    trailing
+                    VStack(alignment: .leading, spacing: 14) {
+                        titleBlock
+                        trailing
+                    }
                 }
                 content
             }
@@ -44,7 +56,6 @@ struct ScreenContainer<Trailing: View, Content: View>: View {
             .frame(maxWidth: .infinity)
         }
         .scrollContentBackground(.hidden)
-        .background(AppBackground())
         .navigationTitle(title)
     }
 }
@@ -82,6 +93,7 @@ struct EmptyStateView: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 40)
         .glassCard(radius: Theme.heroRadius, padding: 24)
+        .accessibilityElement(children: .contain)
     }
 }
 
@@ -92,14 +104,22 @@ struct MoneyText: View {
     var weight: Font.Weight = .semibold
     var color: Color = Theme.textPrimary
     var signed = false
+    /// Для крупных «ключевых» чисел: цифры плавно перекатываются при смене суммы.
+    var animatesChange = false
 
     var body: some View {
-        Text(signed ? amount.rubSigned : amount.rub)
+        let text = Text(signed ? amount.rubSigned : amount.rub)
             .font(.system(size: size, weight: weight))
             .monospacedDigit()
             .foregroundStyle(color)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
+            .truncationMode(.tail)
+        if animatesChange {
+            text.smoothChange(amount)
+        } else {
+            text
+        }
     }
 }
 
@@ -113,7 +133,7 @@ struct SectionTitle: View {
             if let symbol {
                 Image(systemName: symbol)
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.icon)
             }
             Text(text)
                 .font(.system(size: 15, weight: .semibold))
@@ -123,10 +143,12 @@ struct SectionTitle: View {
 }
 
 /// Оболочка формы-листа: заголовок, содержимое, кнопки «Отмена» и «Сохранить».
+/// Если сохранить нельзя, `validationHint` объясняет, чего не хватает.
 struct EditorSheet<Content: View>: View {
     let title: String
     var saveTitle = "Сохранить"
     var canSave = true
+    var validationHint: String?
     var onCancel: () -> Void
     var onSave: () -> Void
     @ViewBuilder var content: Content
@@ -136,6 +158,7 @@ struct EditorSheet<Content: View>: View {
             Text(title)
                 .font(.system(size: 22, weight: .bold))
                 .foregroundStyle(Theme.textPrimary)
+                .lineLimit(2)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
@@ -145,8 +168,15 @@ struct EditorSheet<Content: View>: View {
             }
             .scrollIndicators(.hidden)
 
-            HStack {
-                Spacer()
+            HStack(spacing: 12) {
+                if !canSave, let validationHint {
+                    Label(validationHint, systemImage: "info.circle")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.textSecondary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
                 PrimaryButton("Отмена", style: .secondary, action: onCancel)
                     .keyboardShortcut(.cancelAction)
                 PrimaryButton(saveTitle, systemImage: "checkmark", action: onSave)
@@ -156,8 +186,28 @@ struct EditorSheet<Content: View>: View {
         }
         .padding(28)
         .frame(width: 520)
-        .frame(minHeight: 320)
+        .frame(minHeight: 340, maxHeight: 720)
         .background(AppBackground())
+    }
+}
+
+/// Плоская подложка поля ввода: без материала, чтобы листы открывались без задержки.
+struct FieldChrome: ViewModifier {
+    var isFocused = false
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        content
+            .padding(.horizontal, 14)
+            .padding(.vertical, 11)
+            .background(shape.fill(Theme.fieldFill))
+            .overlay(shape.strokeBorder(isFocused ? Theme.accent : Theme.hairline, lineWidth: isFocused ? 1.5 : 1))
+    }
+}
+
+extension View {
+    func fieldChrome(isFocused: Bool = false) -> some View {
+        modifier(FieldChrome(isFocused: isFocused))
     }
 }
 
@@ -166,6 +216,8 @@ struct GlassTextField: View {
     let title: String
     @Binding var text: String
     var prompt = ""
+    var maxLength = 80
+    @FocusState private var isFocused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -176,15 +228,10 @@ struct GlassTextField: View {
                 .textFieldStyle(.plain)
                 .font(.system(size: 15))
                 .foregroundStyle(Theme.textPrimary)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 11)
-                .background {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.ultraThinMaterial)
-                    RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.glassTint)
-                }
-                .overlay {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(Theme.glassStroke, lineWidth: 1)
+                .focused($isFocused)
+                .fieldChrome(isFocused: isFocused)
+                .onChange(of: text) { _, newValue in
+                    if newValue.count > maxLength { text = String(newValue.prefix(maxLength)) }
                 }
         }
     }
@@ -204,6 +251,7 @@ struct GlassDateField: View {
                 .labelsHidden()
                 .datePickerStyle(.field)
                 .environment(\.locale, Money.locale)
+                .accessibilityLabel(title)
         }
     }
 }
@@ -229,6 +277,32 @@ struct RowMenu: View {
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
         .fixedSize()
+        .help("Действия")
         .accessibilityLabel("Действия")
+    }
+}
+
+/// Подтверждение удаления: данные денежные, одним кликом удалять нельзя.
+extension View {
+    func confirmDelete<Item>(
+        _ item: Binding<Item?>,
+        title: String,
+        message: @escaping (Item) -> String,
+        onConfirm: @escaping (Item) -> Void
+    ) -> some View {
+        confirmationDialog(
+            title,
+            isPresented: Binding(
+                get: { item.wrappedValue != nil },
+                set: { if !$0 { item.wrappedValue = nil } }
+            ),
+            titleVisibility: .visible,
+            presenting: item.wrappedValue
+        ) { value in
+            Button("Удалить", role: .destructive) { onConfirm(value) }
+            Button("Отмена", role: .cancel) {}
+        } message: { value in
+            Text(message(value))
+        }
     }
 }

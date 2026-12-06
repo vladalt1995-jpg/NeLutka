@@ -23,72 +23,82 @@ struct MonthlyFlowChartView: View {
         var id: String { label + kind.rawValue }
     }
 
-    private var labels: [String] {
-        flows.map { Self.label(for: $0.month) }
-    }
+    /// Всё, что нужно графику, считается один раз за обновление body, а не при каждом обращении.
+    private struct Model {
+        let labels: [String]
+        let points: [Point]
+        let maxValue: Double
+        let hasData: Bool
 
-    private var points: [Point] {
-        flows.enumerated().flatMap { index, flow in
-            [
-                Point(label: Self.label(for: flow.month), kind: .income, amount: Self.chartValue(flow.income), index: index),
-                Point(label: Self.label(for: flow.month), kind: .expense, amount: Self.chartValue(flow.expenses), index: index)
-            ]
+        init(flows: [MonthlyFlow]) {
+            let labels = flows.map { MonthlyFlowChartView.label(for: $0.month) }
+            var points: [Point] = []
+            points.reserveCapacity(flows.count * 2)
+            for (index, flow) in flows.enumerated() {
+                points.append(Point(label: labels[index], kind: .income, amount: MonthlyFlowChartView.chartValue(flow.income), index: index))
+                points.append(Point(label: labels[index], kind: .expense, amount: MonthlyFlowChartView.chartValue(flow.expenses), index: index))
+            }
+            self.labels = labels
+            self.points = points
+            self.maxValue = max(points.map(\.amount).max() ?? 0, 1) * 1.12
+            self.hasData = flows.contains { $0.income > 0 || $0.expenses > 0 }
         }
-    }
-
-    private var maxValue: Double {
-        max(points.map(\.amount).max() ?? 0, 1) * 1.12
-    }
-
-    private var hasData: Bool {
-        flows.contains { $0.income > 0 || $0.expenses > 0 }
-    }
-
-    /// Месяц, который показан в сводке: выбранный курсором или текущий (последний).
-    private var shownFlow: MonthlyFlow? {
-        if let selectedLabel, let match = flows.first(where: { Self.label(for: $0.month) == selectedLabel }) {
-            return match
-        }
-        return flows.last
     }
 
     var body: some View {
+        let model = Model(flows: flows)
+
         VStack(alignment: .leading, spacing: 18) {
-            HStack(alignment: .firstTextBaseline) {
-                SectionTitle(text: "Доходы и расходы по месяцам", symbol: "chart.bar.xaxis")
-                Spacer()
-                legend
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline) {
+                    SectionTitle(text: "Доходы и расходы по месяцам", symbol: "chart.bar.xaxis")
+                    Spacer(minLength: 12)
+                    legend
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    SectionTitle(text: "Доходы и расходы по месяцам", symbol: "chart.bar.xaxis")
+                    legend
+                }
             }
 
-            if !hasData {
+            if !model.hasData {
                 VStack(spacing: 8) {
                     Image(systemName: "chart.bar.xaxis")
                         .font(.system(size: 30))
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.icon)
                     Text("Пока нет доходов и расходов за последние месяцы")
                         .font(.system(size: 14))
                         .foregroundStyle(Theme.textSecondary)
+                        .multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity, minHeight: 200)
             } else {
-                if let shownFlow {
-                    summary(for: shownFlow)
+                if let shown = shownFlow(model) {
+                    summary(for: shown)
                 }
-                chart
+                chart(model)
                     .frame(height: 230)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassCard()
-        .task(id: flows.count) { await reveal() }
+        .task(id: model.hasData ? flows.count : 0) { await reveal() }
         .accessibilityElement(children: .contain)
+    }
+
+    /// Месяц для сводки: выбранный курсором или текущий (последний).
+    private func shownFlow(_ model: Model) -> MonthlyFlow? {
+        if let selectedLabel, let index = model.labels.firstIndex(of: selectedLabel), flows.indices.contains(index) {
+            return flows[index]
+        }
+        return flows.last
     }
 
     // MARK: - График
 
-    private var chart: some View {
+    private func chart(_ model: Model) -> some View {
         Chart {
-            ForEach(points) { point in
+            ForEach(model.points) { point in
                 BarMark(
                     x: .value("Месяц", point.label),
                     y: .value("Сумма", point.index < revealedCount ? point.amount : 0)
@@ -101,12 +111,12 @@ struct MonthlyFlowChartView: View {
         }
         .chartLegend(.hidden)
         .chartXSelection(value: $selectedLabel)
-        .chartYScale(domain: 0...maxValue)
-        .chartXScale(domain: labels)
+        .chartYScale(domain: 0...model.maxValue)
+        .chartXScale(domain: model.labels)
         .chartYAxis {
             AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { value in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [3, 4]))
-                    .foregroundStyle(Theme.glassStroke)
+                    .foregroundStyle(Theme.hairline)
                 AxisValueLabel {
                     if let amount = value.as(Double.self) {
                         Text(Self.axisLabel(amount))
@@ -121,14 +131,16 @@ struct MonthlyFlowChartView: View {
             AxisMarks { value in
                 AxisValueLabel {
                     if let label = value.as(String.self) {
+                        let isCurrent = label == model.labels.last
                         Text(label)
-                            .font(.system(size: 12, weight: label == labels.last ? .semibold : .regular))
-                            .foregroundStyle(label == labels.last ? Theme.textPrimary : Theme.textSecondary)
+                            .font(.system(size: 12, weight: isCurrent ? .semibold : .regular))
+                            .foregroundStyle(isCurrent ? Theme.textPrimary : Theme.textSecondary)
                     }
                 }
             }
         }
         .animation(reduceMotion ? nil : .smooth(duration: 0.7), value: flows)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: selectedLabel)
         .accessibilityLabel("График доходов и расходов по месяцам")
         .accessibilityValue(accessibilitySummary)
     }
@@ -163,27 +175,40 @@ struct MonthlyFlowChartView: View {
     }
 
     private func summary(for flow: MonthlyFlow) -> some View {
-        HStack(alignment: .top, spacing: 24) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(flow.month.ruMonthYear)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(Theme.textSecondary)
-                MoneyText(
-                    amount: flow.net,
-                    size: 28,
-                    weight: .bold,
-                    color: flow.net < 0 ? Theme.expenseText : Theme.accentStrong,
-                    signed: true
-                )
-                Text("разница за месяц")
-                    .font(.system(size: 12))
-                    .foregroundStyle(Theme.textSecondary)
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: 24) {
+                netBlock(for: flow)
+                Spacer(minLength: 12)
+                figure("Доходы", amount: flow.income, color: Theme.income, symbol: "arrow.down.left")
+                figure("Расходы", amount: flow.expenses, color: Theme.expenseText, symbol: "arrow.up.right")
             }
-            Spacer(minLength: 12)
-            figure("Доходы", amount: flow.income, color: Theme.income, symbol: "arrow.down.left")
-            figure("Расходы", amount: flow.expenses, color: Theme.expenseText, symbol: "arrow.up.right")
+            VStack(alignment: .leading, spacing: 12) {
+                netBlock(for: flow)
+                HStack(alignment: .top, spacing: 24) {
+                    figure("Доходы", amount: flow.income, color: Theme.income, symbol: "arrow.down.left")
+                    figure("Расходы", amount: flow.expenses, color: Theme.expenseText, symbol: "arrow.up.right")
+                }
+            }
         }
-        .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: selectedLabel)
+    }
+
+    private func netBlock(for flow: MonthlyFlow) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(flow.month.ruMonthYear)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(Theme.textSecondary)
+            MoneyText(
+                amount: flow.net,
+                size: 28,
+                weight: .bold,
+                color: flow.net < 0 ? Theme.expenseText : Theme.accentStrong,
+                signed: true,
+                animatesChange: true
+            )
+            Text("разница за месяц")
+                .font(.system(size: 12))
+                .foregroundStyle(Theme.textSecondary)
+        }
     }
 
     private func figure(_ title: String, amount: Decimal, color: Color, symbol: String) -> some View {
@@ -196,7 +221,7 @@ struct MonthlyFlowChartView: View {
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(Theme.textSecondary)
             }
-            MoneyText(amount: amount, size: 17)
+            MoneyText(amount: amount, size: 17, animatesChange: true)
         }
     }
 
@@ -227,14 +252,20 @@ struct MonthlyFlowChartView: View {
         }.joined(separator: "; ")
     }
 
-    private static func label(for month: Date) -> String {
-        let text = month.formatted(.dateTime.month(.abbreviated).locale(Money.locale))
-        let trimmed = text.trimmingCharacters(in: CharacterSet(charactersIn: "."))
-        return trimmed.prefix(1).uppercased() + trimmed.dropFirst()
+    private static let monthFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Money.locale
+        formatter.setLocalizedDateFormatFromTemplate("LLL")
+        return formatter
+    }()
+
+    fileprivate static func label(for month: Date) -> String {
+        let text = monthFormatter.string(from: month).trimmingCharacters(in: CharacterSet(charactersIn: "."))
+        return text.prefix(1).uppercased() + text.dropFirst()
     }
 
     /// Swift Charts строит оси на Double; сами суммы остаются Decimal и показываются через `rub`.
-    private static func chartValue(_ amount: Decimal) -> Double {
+    fileprivate static func chartValue(_ amount: Decimal) -> Double {
         NSDecimalNumber(decimal: amount).doubleValue
     }
 

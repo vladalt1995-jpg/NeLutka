@@ -7,9 +7,11 @@ struct SettingsView: View {
     @Environment(TransactionsViewModel.self) private var transactions
     @Environment(SyncViewModel.self) private var sync
     @Environment(DashboardViewModel.self) private var dashboard
+    @Environment(SalariesViewModel.self) private var salaries
 
     @State private var showFolderPicker = false
     @State private var showCategoryEditor = false
+    @State private var pendingDelete: Category?
 
     var body: some View {
         ScreenContainer(
@@ -17,7 +19,11 @@ struct SettingsView: View {
             subtitle: "Счёт, тариф, категории и синхронизация",
             content: {
                 accountCard
+                    .appearStagger(0)
                 tariffCard
+                    .appearStagger(1)
+                namesCard
+                    .appearStagger(2)
                 categoriesCard
                 syncCard
             }
@@ -30,22 +36,36 @@ struct SettingsView: View {
         .sheet(isPresented: $showCategoryEditor) {
             CategoryEditorSheet()
         }
+        .confirmDelete(
+            $pendingDelete,
+            title: "Удалить категорию?",
+            message: { "«\($0.name)» будет удалена. Транзакции с ней останутся без категории." },
+            onConfirm: { transactions.deleteCategory($0) }
+        )
     }
 
     private var accountCard: some View {
         @Bindable var dashboard = dashboard
         return VStack(alignment: .leading, spacing: 14) {
             SectionTitle(text: "Карта Т-Банка", symbol: "creditcard.fill")
-            HStack(alignment: .bottom, spacing: 16) {
-                AmountField("Сколько сейчас на счету", value: $dashboard.openingBalance)
-                    .frame(maxWidth: 280)
-                GlassDateField(title: "Дата, на которую задан остаток", date: $dashboard.openingBalanceDate)
-                PrimaryButton("Сохранить", systemImage: "checkmark") { dashboard.saveOpeningBalance() }
-                Spacer()
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .bottom, spacing: 16) {
+                    AmountField("Сколько сейчас на счету", value: $dashboard.openingBalance)
+                        .frame(maxWidth: 280)
+                    GlassDateField(title: "Дата, на которую задан остаток", date: $dashboard.openingBalanceDate)
+                    SaveConfirmButton { dashboard.saveOpeningBalance() }
+                    Spacer(minLength: 0)
+                }
+                VStack(alignment: .leading, spacing: 14) {
+                    AmountField("Сколько сейчас на счету", value: $dashboard.openingBalance)
+                    GlassDateField(title: "Дата, на которую задан остаток", date: $dashboard.openingBalanceDate)
+                    SaveConfirmButton { dashboard.saveOpeningBalance() }
+                }
             }
             Text("Дальше остаток меняют только уже внесённые транзакции после этой даты. Запланированные зарплаты сами не прибавляются. «Можно потратить» считается отдельно.")
                 .font(.system(size: 12))
                 .foregroundStyle(Theme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassCard()
@@ -55,11 +75,17 @@ struct SettingsView: View {
         @Bindable var apartment = apartment
         return VStack(alignment: .leading, spacing: 14) {
             SectionTitle(text: "Тариф электричества", symbol: "bolt.fill")
-            HStack(alignment: .bottom, spacing: 16) {
-                AmountField("Цена за кВт·ч", value: $apartment.electricityTariff, unit: "₽/кВт·ч")
-                    .frame(maxWidth: 260)
-                PrimaryButton("Сохранить", systemImage: "checkmark") { apartment.save() }
-                Spacer()
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .bottom, spacing: 16) {
+                    AmountField("Цена за кВт·ч", value: $apartment.electricityTariff, unit: "₽/кВт·ч")
+                        .frame(maxWidth: 260)
+                    SaveConfirmButton { apartment.save() }
+                    Spacer(minLength: 0)
+                }
+                VStack(alignment: .leading, spacing: 14) {
+                    AmountField("Цена за кВт·ч", value: $apartment.electricityTariff, unit: "₽/кВт·ч")
+                    SaveConfirmButton { apartment.save() }
+                }
             }
             Text("Используется при расчёте суммы по показаниям счётчика.")
                 .font(.system(size: 12))
@@ -89,20 +115,38 @@ struct SettingsView: View {
                             Text(category.name)
                                 .font(.system(size: 14, weight: .medium))
                                 .foregroundStyle(Theme.textPrimary)
-                            Spacer()
+                                .lineLimit(1)
+                            Spacer(minLength: 8)
                             Text(category.isIncome ? "Доход" : "Расход")
                                 .font(.system(size: 12))
                                 .foregroundStyle(Theme.textSecondary)
-                            RowMenu(onEdit: nil, onDelete: { transactions.deleteCategory(category) })
+                            RowMenu(onEdit: nil, onDelete: { pendingDelete = category })
                         }
                         .padding(.vertical, 8)
-                        Divider().overlay(Theme.glassStroke)
+                        Divider().overlay(Theme.hairline)
                     }
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassCard()
+    }
+
+    private var folderButton: some View {
+        PrimaryButton("Выбрать общую папку…", systemImage: "folder.badge.plus") {
+            showFolderPicker = true
+        }
+    }
+
+    private var syncButton: some View {
+        PrimaryButton("Синхронизировать", systemImage: "arrow.triangle.2.circlepath", style: .secondary) {
+            sync.syncNow()
+        }
+        .disabled(sync.status == .notConfigured || sync.status == .syncing)
+    }
+
+    private var namesCard: some View {
+        DisplayNamesCard()
     }
 
     private var syncCard: some View {
@@ -114,16 +158,19 @@ struct SettingsView: View {
                 Label(folder, systemImage: "folder")
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.textPrimary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
             }
 
-            HStack(spacing: 10) {
-                PrimaryButton("Выбрать общую папку…", systemImage: "folder.badge.plus") {
-                    showFolderPicker = true
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) {
+                    folderButton
+                    syncButton
                 }
-                PrimaryButton("Синхронизировать", systemImage: "arrow.triangle.2.circlepath", style: .secondary) {
-                    sync.syncNow()
+                VStack(alignment: .leading, spacing: 10) {
+                    folderButton
+                    syncButton
                 }
-                .disabled(sync.status == .notConfigured || sync.status == .syncing)
             }
             Text("Файл «НаЛутку.json» хранится в общей папке iCloud Drive. Выберите ту же папку на обоих компьютерах.")
                 .font(.system(size: 12))
@@ -131,6 +178,40 @@ struct SettingsView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassCard()
+    }
+}
+
+/// Имена мужа и жены для списка зарплат.
+@MainActor
+struct DisplayNamesCard: View {
+    @Environment(SalariesViewModel.self) private var salaries
+
+    @State private var husband = ""
+    @State private var wife = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            SectionTitle(text: "Имена в зарплатах", symbol: "person.2")
+            ColumnsLayout(minColumnWidth: 220, spacing: 16, maxColumns: 2) {
+                GlassTextField(title: "Муж", text: $husband, prompt: Person.husband.fallbackName, maxLength: 30)
+                GlassTextField(title: "Жена", text: $wife, prompt: Person.wife.fallbackName, maxLength: 30)
+            }
+            SaveConfirmButton {
+                salaries.setDisplayName(husband, for: .husband)
+                salaries.setDisplayName(wife, for: .wife)
+                husband = salaries.displayName(for: .husband)
+                wife = salaries.displayName(for: .wife)
+            }
+            Text("Если оставить поле пустым, будут показаны «Муж» и «Жена».")
+                .font(.system(size: 12))
+                .foregroundStyle(Theme.textSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassCard()
+        .onAppear {
+            husband = salaries.displayName(for: .husband)
+            wife = salaries.displayName(for: .wife)
+        }
     }
 }
 
@@ -149,10 +230,23 @@ struct CategoryEditorSheet: View {
         "gamecontroller", "cross.case", "phone", "banknote"
     ]
 
+    private var trimmedName: String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var validationHint: String? {
+        if trimmedName.isEmpty { return "Введите название категории" }
+        let exists = vm.categories.contains {
+            $0.isIncome == isIncome && $0.name.compare(trimmedName, options: [.caseInsensitive, .diacriticInsensitive], locale: Money.locale) == .orderedSame
+        }
+        return exists ? "Такая категория уже есть" : nil
+    }
+
     var body: some View {
         EditorSheet(
             title: "Новая категория",
-            canSave: !name.trimmingCharacters(in: .whitespaces).isEmpty,
+            canSave: validationHint == nil,
+            validationHint: validationHint,
             onCancel: { dismiss() },
             onSave: save
         ) {
@@ -176,7 +270,7 @@ struct CategoryEditorSheet: View {
                         } label: {
                             CategoryIcon(symbol: symbol, size: 44)
                                 .overlay {
-                                    Circle().strokeBorder(Theme.accent, lineWidth: icon == symbol ? 2 : 0)
+                                    Circle().strokeBorder(Theme.accentStrong, lineWidth: icon == symbol ? 2 : 0)
                                 }
                         }
                         .buttonStyle(.plain)
@@ -190,7 +284,7 @@ struct CategoryEditorSheet: View {
 
     private func save() {
         vm.addCategory(
-            name: name.trimmingCharacters(in: .whitespaces),
+            name: trimmedName,
             icon: icon,
             color: "#7A9E7E",
             isIncome: isIncome

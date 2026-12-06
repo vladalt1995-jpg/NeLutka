@@ -19,37 +19,42 @@ struct SavingsListView: View {
     @State private var showEditor = false
     @State private var editing: SavingsGoal?
     @State private var operation: SavingsOperation?
+    @State private var pendingDelete: SavingsGoal?
 
-    private var total: Decimal {
-        vm.goals.reduce(0) { $0 + $1.currentAmount }
+    private func openNew() {
+        editing = nil
+        showEditor = true
+    }
+
+    private func openEditor(for goal: SavingsGoal) {
+        editing = goal
+        showEditor = true
     }
 
     var body: some View {
+        let goals = vm.goals
+        let total = goals.reduce(Decimal(0)) { $0 + $1.currentAmount }
+
         ScreenContainer(
             title: "На что отложили",
             subtitle: "Копилки на отпуск, технику и подушку",
             trailing: {
-                PrimaryButton("Новая копилка", systemImage: "plus") {
-                    editing = nil
-                    showEditor = true
-                }
+                PrimaryButton("Новая копилка", systemImage: "plus") { openNew() }
             },
             content: {
-                if vm.goals.isEmpty {
+                if goals.isEmpty {
                     EmptyStateView(
                         symbol: "leaf",
                         title: "Копилок пока нет",
                         message: "Создайте копилку, например «Отпуск» или «Подушка», и пополняйте её.",
                         actionTitle: "Создать копилку",
-                        action: {
-                            editing = nil
-                            showEditor = true
-                        }
+                        action: { openNew() }
                     )
                 } else {
-                    totalCard
+                    totalCard(total: total)
+                        .appearStagger(0)
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: Theme.spacing, alignment: .top)], spacing: Theme.spacing) {
-                        ForEach(vm.goals, id: \.id) { goal in
+                        ForEach(goals, id: \.id) { goal in
                             card(goal)
                         }
                     }
@@ -65,14 +70,20 @@ struct SavingsListView: View {
             case .withdraw(let goal): SavingsAmountSheet(goal: goal, isDeposit: false)
             }
         }
+        .confirmDelete(
+            $pendingDelete,
+            title: "Удалить копилку?",
+            message: { "«\($0.name)» с накопленными \($0.currentAmount.rub) будет удалена. Это действие нельзя отменить." },
+            onConfirm: { vm.delete($0) }
+        )
     }
 
-    private var totalCard: some View {
+    private func totalCard(total: Decimal) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Всего отложено")
                 .font(.system(size: 14, weight: .medium))
                 .foregroundStyle(Theme.textSecondary)
-            MoneyText(amount: total, size: 40, weight: .bold, color: Theme.accentStrong)
+            MoneyText(amount: total, size: 40, weight: .bold, color: Theme.accentStrong, animatesChange: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassCard(radius: Theme.heroRadius, padding: 24, prominent: true)
@@ -92,15 +103,12 @@ struct SavingsListView: View {
                     .lineLimit(2)
                 Spacer(minLength: 8)
                 RowMenu(
-                    onEdit: {
-                        editing = goal
-                        showEditor = true
-                    },
-                    onDelete: { vm.delete(goal) }
+                    onEdit: { openEditor(for: goal) },
+                    onDelete: { pendingDelete = goal }
                 )
             }
 
-            MoneyText(amount: goal.currentAmount, size: 28, weight: .bold)
+            MoneyText(amount: goal.currentAmount, size: 28, weight: .bold, animatesChange: true)
 
             if let target = goal.targetAmount, target > 0 {
                 ProgressView(value: goal.currentAmount.ratio(of: target))
@@ -146,6 +154,7 @@ struct SavingsAmountSheet: View {
             title: isDeposit ? "Пополнить «\(goal.name)»" : "Списать с «\(goal.name)»",
             saveTitle: isDeposit ? "Пополнить" : "Списать",
             canSave: (amount ?? 0) > 0 && !exceeds,
+            validationHint: exceeds ? "Нельзя списать больше, чем отложено" : "Введите сумму больше нуля",
             onCancel: { dismiss() },
             onSave: save
         ) {

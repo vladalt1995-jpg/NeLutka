@@ -24,6 +24,7 @@ struct SalaryEditorView: View {
         EditorSheet(
             title: salary == nil ? "Новая зарплата" : "Изменить зарплату",
             canSave: (amount ?? 0) > 0,
+            validationHint: "Введите сумму больше нуля",
             onCancel: { dismiss() },
             onSave: save
         ) {

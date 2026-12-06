@@ -1,6 +1,7 @@
 import SwiftUI
 
 /// Аренда и ЖКУ: ввод сумм.
+@MainActor
 struct ZhkuRentView: View {
     @Environment(ApartmentViewModel.self) private var vm
 
@@ -10,7 +11,7 @@ struct ZhkuRentView: View {
         VStack(alignment: .leading, spacing: 16) {
             SectionTitle(text: "Аренда и ЖКУ", symbol: "house")
 
-            HStack(alignment: .top, spacing: 16) {
+            ColumnsLayout(minColumnWidth: 220, spacing: 16, maxColumns: 2) {
                 VStack(alignment: .leading, spacing: 6) {
                     AmountField("Аренда", value: $vm.rentAmount)
                     caption("Ежемесячная сумма аренды")

@@ -28,6 +28,7 @@ struct SavingsGoalEditorView: View {
         EditorSheet(
             title: goal == nil ? "Новая копилка" : "Изменить копилку",
             canSave: !name.trimmingCharacters(in: .whitespaces).isEmpty,
+            validationHint: "Введите название копилки",
             onCancel: { dismiss() },
             onSave: save
         ) {
@@ -45,7 +46,7 @@ struct SavingsGoalEditorView: View {
                         } label: {
                             CategoryIcon(symbol: symbol, size: 44)
                                 .overlay {
-                                    Circle().strokeBorder(Theme.accent, lineWidth: icon == symbol ? 2 : 0)
+                                    Circle().strokeBorder(Theme.accentStrong, lineWidth: icon == symbol ? 2 : 0)
                                 }
                         }
                         .buttonStyle(.plain)

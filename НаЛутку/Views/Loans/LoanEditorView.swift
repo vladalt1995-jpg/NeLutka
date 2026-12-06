@@ -25,25 +25,41 @@ struct LoanEditorView: View {
         _startDate = State(initialValue: loan?.startDate ?? .now)
     }
 
-    private var canSave: Bool {
-        !name.trimmingCharacters(in: .whitespaces).isEmpty
-            && (initialAmount ?? 0) > 0
-            && (monthlyPayment ?? 0) > 0
-            && termMonths > 0
+    private var validationHint: String? {
+        if name.trimmingCharacters(in: .whitespaces).isEmpty { return "Введите название кредита" }
+        if (initialAmount ?? 0) <= 0 { return "Введите сумму кредита больше нуля" }
+        if (interestRate ?? 0) > 100 { return "Ставка не может быть больше 100%" }
+        return nil
+    }
+
+    /// Платёж, который подставится, если оставить поле «Платёж в месяц» пустым.
+    private var annuityPreview: Decimal {
+        CalculationService.annuityPayment(
+            principal: initialAmount ?? 0,
+            annualRatePercent: interestRate ?? 0,
+            termMonths: termMonths
+        )
     }
 
     var body: some View {
         EditorSheet(
             title: loan == nil ? "Новый кредит" : "Изменить кредит",
-            canSave: canSave,
+            canSave: validationHint == nil,
+            validationHint: validationHint,
             onCancel: { dismiss() },
             onSave: save
         ) {
             GlassTextField(title: "Название", text: $name, prompt: "Ипотека, потребительский…")
             AmountField("Сумма кредита", value: $initialAmount)
-            HStack(alignment: .top, spacing: 14) {
+            ColumnsLayout(minColumnWidth: 200, spacing: 14, maxColumns: 2) {
                 AmountField("Ставка", value: $interestRate, unit: "% годовых")
                 AmountField("Платёж в месяц", value: $monthlyPayment)
+            }
+            if (monthlyPayment ?? 0) <= 0, annuityPreview > 0 {
+                Text("Платёж не указан: будет рассчитан аннуитетный, \(annuityPreview.rub) в месяц.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             VStack(alignment: .leading, spacing: 6) {
                 Text("Срок")
@@ -61,7 +77,8 @@ struct LoanEditorView: View {
     }
 
     private func save() {
-        guard let amount = initialAmount, let payment = monthlyPayment else { return }
+        guard let amount = initialAmount, amount > 0 else { return }
+        let payment = monthlyPayment ?? 0
         let title = name.trimmingCharacters(in: .whitespaces)
         if let loan {
             vm.update(

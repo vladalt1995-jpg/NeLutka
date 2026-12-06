@@ -41,28 +41,51 @@ enum SidebarItem: String, CaseIterable, Identifiable {
 @MainActor
 struct AppRootView: View {
     @State private var selection: SidebarItem? = .dashboard
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Переход между разделами анимируется только здесь, через транзакцию смены выбора,
+    /// а не неявной анимацией на всём поддереве экрана.
+    private var animatedSelection: Binding<SidebarItem?> {
+        Binding(
+            get: { selection },
+            set: { newValue in select(newValue) }
+        )
+    }
+
+    private func select(_ item: SidebarItem?) {
+        guard item != selection else { return }
+        if reduceMotion {
+            selection = item
+        } else {
+            withAnimation(.easeInOut(duration: 0.22)) { selection = item }
+        }
+    }
 
     var body: some View {
         NavigationSplitView {
             sidebar
-                .navigationSplitViewColumnWidth(min: 210, ideal: 240, max: 280)
+                .navigationSplitViewColumnWidth(min: 200, ideal: 230, max: 280)
         } detail: {
-            detail
+            ZStack {
+                AppBackground()
+                detail
+            }
         }
-        .frame(minWidth: 980, minHeight: 640)
+        .frame(minWidth: 820, minHeight: 600)
         .tint(Theme.accent)
     }
 
     private var sidebar: some View {
         VStack(spacing: 0) {
-            List(SidebarItem.allCases, selection: $selection) { item in
+            List(SidebarItem.allCases, selection: animatedSelection) { item in
                 Label {
                     Text(item.title)
                         .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(Theme.textPrimary)
+                        .lineLimit(1)
                 } icon: {
                     Image(systemName: item.symbol)
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.icon)
                 }
                 .padding(.vertical, 4)
                 .tag(item)
@@ -81,7 +104,7 @@ struct AppRootView: View {
     @ViewBuilder
     private var detail: some View {
         switch selection ?? .dashboard {
-        case .dashboard: DashboardView(onNavigate: { selection = $0 })
+        case .dashboard: DashboardView(onNavigate: select)
         case .transactions: TransactionsListView()
         case .salaries: SalariesListView()
         case .loans: LoansListView()

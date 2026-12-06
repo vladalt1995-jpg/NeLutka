@@ -14,19 +14,20 @@ struct AvailableToSpendCard: View {
             HStack(spacing: 10) {
                 Image(systemName: "leaf.fill")
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.icon)
                 Text("Можно потратить")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
             }
 
-            Text(available.rub)
-                .font(.system(size: 56, weight: .bold))
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .foregroundStyle(isNegative ? Theme.expenseText : Theme.accentStrong)
-                .shadow(color: Theme.accent.opacity(0.25), radius: 12)
+            MoneyText(
+                amount: available,
+                size: 56,
+                weight: .bold,
+                color: isNegative ? Theme.expenseText : Theme.accentStrong,
+                animatesChange: true
+            )
+            .shadow(color: Theme.accent.opacity(0.25), radius: 12)
 
             Text(isNegative
                  ? "В этом месяце вы уже ушли в минус."
@@ -35,15 +36,15 @@ struct AvailableToSpendCard: View {
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Divider().overlay(Theme.glassStroke)
+            Divider().overlay(Theme.hairline)
 
             HStack(alignment: .top, spacing: 20) {
-                breakdown("Зарплаты", amount: income)
+                breakdown("Доходы", amount: income)
                 breakdown("Обязательные", amount: mandatory)
                 breakdown("Потрачено", amount: spent)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .glassCard(radius: Theme.heroRadius, padding: 28, prominent: true)
         .accessibilityElement(children: .combine)
     }

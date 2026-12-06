@@ -39,10 +39,17 @@ struct TransactionEditorView: View {
         (amount ?? 0) > 0 && category != nil
     }
 
+    private var validationHint: String? {
+        if (amount ?? 0) <= 0 { return "Введите сумму больше нуля" }
+        if category == nil { return "Выберите категорию" }
+        return nil
+    }
+
     var body: some View {
         EditorSheet(
             title: transaction == nil ? "Новая транзакция" : "Изменить транзакцию",
             canSave: canSave,
+            validationHint: validationHint,
             onCancel: { dismiss() },
             onSave: save
         ) {

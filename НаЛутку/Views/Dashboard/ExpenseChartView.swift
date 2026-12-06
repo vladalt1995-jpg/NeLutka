@@ -5,6 +5,9 @@ import Charts
 struct ExpenseChartView: View {
     let items: [CategoryExpense]
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var revealed = false
+
     private var total: Decimal { items.reduce(0) { $0 + $1.amount } }
 
     var body: some View {
@@ -15,28 +18,45 @@ struct ExpenseChartView: View {
                 VStack(spacing: 8) {
                     Image(systemName: "chart.pie")
                         .font(.system(size: 30))
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.icon)
                     Text("Расходов в этом месяце пока нет")
                         .font(.system(size: 14))
                         .foregroundStyle(Theme.textSecondary)
                 }
                 .frame(maxWidth: .infinity, minHeight: 180)
             } else {
-                HStack(alignment: .center, spacing: 24) {
-                    chart
-                        .frame(width: 190, height: 190)
-                    legend
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .center, spacing: 24) {
+                        chart
+                            .frame(width: 190, height: 190)
+                        legend
+                            .frame(minWidth: 170)
+                    }
+                    VStack(alignment: .leading, spacing: 18) {
+                        chart
+                            .frame(width: 190, height: 190)
+                            .frame(maxWidth: .infinity)
+                        legend
+                    }
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .glassCard()
+        .onAppear {
+            guard !revealed else { return }
+            if reduceMotion {
+                revealed = true
+            } else {
+                withAnimation(.easeOut(duration: 0.9).delay(0.15)) { revealed = true }
+            }
+        }
     }
 
     private var chart: some View {
         Chart(items) { item in
             SectorMark(
-                angle: .value("Сумма", NSDecimalNumber(decimal: item.amount).doubleValue),
+                angle: .value("Сумма", revealed ? NSDecimalNumber(decimal: item.amount).doubleValue : 0.0001),
                 innerRadius: .ratio(0.62),
                 angularInset: 1.5
             )
@@ -44,6 +64,9 @@ struct ExpenseChartView: View {
             .foregroundStyle(Color(categoryColor: item.category.color))
         }
         .chartLegend(.hidden)
+        .animation(reduceMotion ? nil : .smooth(duration: 0.6), value: items)
+        .accessibilityLabel("Расходы по категориям")
+        .accessibilityValue(items.map { "\($0.category.name): \($0.amount.rub)" }.joined(separator: ", "))
         .overlay {
             VStack(spacing: 2) {
                 Text("Всего")
